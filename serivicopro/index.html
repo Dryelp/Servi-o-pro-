@@ -99,7 +99,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .dash-status-kicker{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--status-c);margin-bottom:5px}
 .dash-status-hint{font-size:.72rem;color:var(--mut);line-height:1.25}
 .dash-status-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:2rem;font-weight:800;line-height:1;color:var(--status-c)}
-.dash-money{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:12px;margin-bottom:18px}
+.dash-money{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:12px;margin-bottom:18px}
 .dash-money .sc{margin-bottom:0}
 .dash-money-main{padding:20px 18px}
 .dash-money-main .sc-val{font-size:2rem}
@@ -265,6 +265,44 @@ tbody td{padding:9px 14px;vertical-align:middle}
 .ag-name{font-weight:600;font-size:.85rem}
 .ag-srv{font-size:.73rem;color:var(--mut);margin-top:1px}
 
+/* AGENDA DO INÍCIO */
+.agenda-workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:14px;margin-bottom:18px}
+.agenda-panel{overflow:hidden}
+.agenda-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border-bottom:1px solid var(--bor);background:var(--sur)}
+.agenda-month{font-family:'Fraunces',serif;font-size:1.05rem;font-weight:700;color:var(--brn);text-transform:capitalize}
+.agenda-nav{display:flex;align-items:center;gap:5px}
+.agenda-nav-btn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--bor);border-radius:8px;background:var(--sur);color:var(--brn);cursor:pointer;font-size:1rem;line-height:1;transition:all .15s}
+.agenda-nav-btn:hover{border-color:var(--org);color:var(--org);background:var(--org-bg)}
+.agenda-today-btn{font-size:.7rem;font-weight:800;border:0;background:none;color:var(--org);cursor:pointer;padding:5px 4px}
+.agenda-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:11px}
+.agenda-weekday{text-align:center;font-size:.61rem;font-weight:800;color:var(--mut);text-transform:uppercase;padding:3px 0 6px}
+.agenda-day{position:relative;min-height:48px;border:1px solid transparent;border-radius:10px;background:transparent;cursor:pointer;padding:6px 4px 4px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--txt);transition:all .14s}
+.agenda-day:hover{background:var(--org-bg);border-color:rgba(234,88,12,.2)}
+.agenda-day.empty{pointer-events:none}
+.agenda-day.today .agenda-day-number{background:var(--brn);color:#fff}
+.agenda-day.selected{background:var(--org-bg);border-color:var(--org)}
+.agenda-day.selected .agenda-day-number{color:var(--org);font-weight:800}
+.agenda-day.today.selected .agenda-day-number{background:var(--org);color:#fff}
+.agenda-day-number{display:flex;width:24px;height:24px;align-items:center;justify-content:center;border-radius:50%;margin:auto;font-size:.73rem}
+.agenda-dots{display:flex;justify-content:center;gap:3px;min-height:7px;margin-top:3px}
+.agenda-dot{width:5px;height:5px;border-radius:50%;background:var(--org)}
+.agenda-dot.andamento{background:var(--pur)}
+.agenda-dot.realizado{background:var(--grn)}
+.agenda-dot.cancelado{background:var(--red)}
+.agenda-dot-more{font-size:.57rem;line-height:5px;color:var(--mut);font-weight:800}
+.agenda-day-panel{display:flex;flex-direction:column;min-height:100%}
+.agenda-day-head{padding:16px;border-bottom:1px solid var(--bor);background:linear-gradient(135deg,#fff 0%,#fff7ed 100%)}
+.agenda-day-kicker{font-size:.66rem;font-weight:800;color:var(--org);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+.agenda-day-title{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;color:var(--brn)}
+.agenda-day-list{padding:12px;display:grid;gap:8px;flex:1}
+.agenda-service{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--bor);border-radius:10px;background:var(--sur);cursor:pointer;transition:all .15s}
+.agenda-service:hover{border-color:rgba(234,88,12,.45);box-shadow:var(--shd)}
+.agenda-service-time{font-size:.72rem;font-weight:800;color:var(--org);min-width:38px}
+.agenda-service-name{font-size:.81rem;font-weight:800;color:var(--brn)}
+.agenda-service-type{font-size:.7rem;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agenda-empty{display:flex;align-items:center;justify-content:center;min-height:130px;padding:20px;text-align:center;font-size:.8rem;line-height:1.5;color:var(--mut);border:1px dashed var(--bor);border-radius:10px;background:var(--bg)}
+.agenda-day-footer{padding:12px;border-top:1px solid var(--bor)}
+
 /* CHART */
 .chart-bars{display:flex;align-items:flex-end;gap:4px;height:96px}
 .cw{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -392,6 +430,7 @@ div:empty[style*="font-size:3rem"]{display:none!important}
   .dash-money{grid-template-columns:1fr 1fr;gap:10px}
   .dash-money-main{grid-column:1/-1;padding:18px 16px}
   .dash-money-main .sc-val{font-size:1.9rem}
+  .agenda-workspace{grid-template-columns:1fr}
   .topbar{gap:9px}
   .tb-right{width:100%}
   .tb-right .btn{flex:1;justify-content:center}
@@ -679,57 +718,35 @@ div:empty[style*="font-size:3rem"]{display:none!important}
       <div class="topbar">
         <div>
           <div class="pg-title" id="dash-ola"></div>
-          <div class="pg-sub" id="data-hoje"></div>
+          <div class="pg-sub" id="data-hoje">Sua agenda e seus números, em um só lugar.</div>
         </div>
         <div class="tb-right dash-actions">
           <button class="btn btn-gho" id="btn-ocultar" onclick="toggleOcultar()" title="Ocultar valores"><span data-ico="eye"></span>Ocultar</button>
-          <button class="btn btn-gho" onclick="ir('perfil')"><span data-ico="user"></span>Perfil</button>
           <button class="btn btn-org" onclick="abreSrv()">+ Novo Serviço</button>
         </div>
       </div>
     </div>
-    <div class="dash-alert" id="dash-alerta"></div>
 
-    <div class="dash-workbench">
-      <div class="panel">
-        <div class="ph"><div class="pt"><span data-ico="bell"></span> Próximas ações</div><button class="btn btn-gho btn-sm" onclick="ir('notificacoes')">Ver central</button></div>
-        <div class="pb"><div class="priority-list" id="dash-priority-list"></div></div>
-      </div>
-      <div class="panel">
-        <div class="ph"><div class="pt"><span data-ico="zap"></span> Atalhos de venda</div></div>
-        <div class="pb">
-          <div class="quick-actions">
-            <button class="btn btn-org" onclick="abrirNovoOrc()">Novo orçamento</button>
-            <button class="btn btn-gho" onclick="abreSrv()">Novo serviço</button>
-            <button class="btn btn-gho" onclick="ir('clientes')">Clientes</button>
-            <button class="btn btn-gho" onclick="abrirAReceber()">Cobrar pendentes</button>
+    <div class="agenda-workspace">
+      <section class="panel agenda-panel" aria-label="Agenda mensal">
+        <div class="agenda-toolbar">
+          <div class="agenda-month" id="agenda-mes-label"></div>
+          <div class="agenda-nav">
+            <button class="agenda-today-btn" type="button" onclick="irHojeAgenda()">Hoje</button>
+            <button class="agenda-nav-btn" type="button" onclick="moverMesAgenda(-1)" aria-label="Mês anterior">‹</button>
+            <button class="agenda-nav-btn" type="button" onclick="moverMesAgenda(1)" aria-label="Próximo mês">›</button>
           </div>
         </div>
-      </div>
-    </div>
-
-    <div class="dash-status-list" id="dash-status-cards">
-      <div class="dash-status-card" onclick="irFiltrado('Agendado')" style="--status-c:var(--org)">
-        <div>
-          <div class="dash-status-kicker">Agendados</div>
-          <div class="dash-status-hint" id="v-agendados-hint">nenhum hoje</div>
+        <div class="agenda-grid" id="agenda-calendario"></div>
+      </section>
+      <section class="panel agenda-day-panel" aria-label="Detalhes da agenda">
+        <div class="agenda-day-head">
+          <div class="agenda-day-kicker">Agenda selecionada</div>
+          <div class="agenda-day-title" id="agenda-dia-label"></div>
         </div>
-        <div class="dash-status-num" id="v-agendados">0</div>
-      </div>
-      <div class="dash-status-card" onclick="irFiltrado('Em andamento')" style="--status-c:var(--pur)">
-        <div>
-          <div class="dash-status-kicker">Em andamento</div>
-          <div class="dash-status-hint" id="v-andamento-hint">nenhum ativo</div>
-        </div>
-        <div class="dash-status-num" id="v-andamento">0</div>
-      </div>
-      <div class="dash-status-card" onclick="irFiltrado('Realizado')" style="--status-c:var(--grn)">
-        <div>
-          <div class="dash-status-kicker">Realizados no total</div>
-          <div class="dash-status-hint" id="v-realizados-hint">0 este mês</div>
-        </div>
-        <div class="dash-status-num" id="v-realizados">0</div>
-      </div>
+        <div class="agenda-day-list" id="agenda-dia-lista"></div>
+        <div class="agenda-day-footer"><button class="btn btn-org" style="width:100%;justify-content:center" onclick="abreSrv()">+ Agendar serviço</button></div>
+      </section>
     </div>
 
     <div class="dash-money">
@@ -743,15 +760,10 @@ div:empty[style*="font-size:3rem"]{display:none!important}
         <div class="sc-val" id="v-pend">R$ 0,00</div>
         <div class="sc-hint" id="v-pend-h">0 pendentes</div>
       </div>
-      <div class="sc" style="--sc-c:var(--red);cursor:pointer" onclick="abrirCustos()">
-        <div class="sc-lbl">Custos do mês</div>
-        <div class="sc-val" id="v-custo">R$ 0,00</div>
-        <div class="sc-hint" id="v-custo-h">materiais + despesas</div>
-      </div>
       <div class="sc" style="--sc-c:var(--pur);cursor:pointer" onclick="ir('relatorio')">
         <div class="sc-lbl">Lucro real</div>
         <div class="sc-val" id="v-lucro">R$ 0,00</div>
-        <div class="sc-hint">ver relatório →</div>
+        <div class="sc-hint">Ver relatório financeiro</div>
       </div>
       <div class="sc" id="card-vendas" style="--sc-c:var(--blu);cursor:pointer;display:none" onclick="ir('produtos')">
         <div class="sc-lbl">Vendas (total)</div>
@@ -760,34 +772,6 @@ div:empty[style*="font-size:3rem"]{display:none!important}
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1.3fr .7fr;gap:14px;margin-bottom:18px" class="dash-grid">
-      <div class="panel">
-        <div class="ph"><div class="pt"> Serviços de Hoje</div><button class="btn btn-gho btn-sm" onclick="ir('servicos')">Ver todos</button></div>
-        <div class="pb" id="dash-hoje"></div>
-      </div>
-      <div class="panel">
-        <div class="ph"><div class="pt"><span data-ico="bar-chart"></span> Receita semanal</div></div>
-        <div class="pb">
-          <div class="chart-bars" id="chart"></div>
-          <div style="display:flex;gap:4px;margin-top:6px" id="chart-lbl"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- FRASE META -->
-    <div id="dash-meta-box" style="display:none;background:linear-gradient(135deg,var(--grn-bg),#c8eed9);border:1px solid rgba(26,107,60,.15);border-radius:12px;padding:13px 18px;margin-bottom:18px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-      <div>
-        <div style="font-size:.72rem;font-weight:700;color:var(--grn);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px"> Progresso do mês</div>
-        <div id="dash-meta-txt" style="font-size:.9rem;font-weight:600;color:var(--brn)"></div>
-      </div>
-      <div id="dash-meta-pct" style="font-family:'Fraunces',serif;font-size:1.4rem;font-weight:700;color:var(--grn)"></div>
-    </div>
-
-    <div class="tw">
-      <div class="th"><div class="pt"><span data-ico="wrench"></span> Últimos serviços</div><button class="btn btn-gho btn-sm" onclick="ir('servicos')">Ver todos</button></div>
-      <table><thead><tr><th>Cliente</th><th class="hide-mob">Serviço</th><th class="hide-mob">Data</th><th>Valor</th><th>Status</th><th class="hide-mob">Pagamento</th></tr></thead>
-      <tbody id="tb-dash"></tbody></table>
-    </div>
   </div>
 
   <!-- SERVIÇOS -->
@@ -795,6 +779,7 @@ div:empty[style*="font-size:3rem"]{display:none!important}
     <div class="topbar">
       <div><div class="pg-title">Serviços</div><div class="pg-sub">Gerencie seus serviços do início ao fim</div></div>
       <div class="tb-right">
+        <button class="btn btn-gho" onclick="abre('m-tipos-servico')">Tipos de serviço</button>
         <button class="btn btn-org" onclick="abreSrv()">+ Novo serviço</button>
       </div>
     </div>
@@ -958,15 +943,6 @@ div:empty[style*="font-size:3rem"]{display:none!important}
       <div class="fg"><label class="fl">Endereço <span style="font-weight:400;color:var(--mut);text-transform:none">(opcional)</span></label><input class="fi" id="edit-end" placeholder="Rua, número, cidade..."></div>
       <button class="btn btn-org" onclick="atualizarPerfil()"> Salvar alterações</button>
       <button class="btn btn-del" onclick="fazerLogout()" style="margin-top:8px;width:100%"> Sair da conta</button>
-    </div>
-    <div class="cfg-sec">
-      <div class="cfg-t"><span data-ico="wrench"></span> Meus serviços</div>
-      <p style="font-size:.82rem;color:var(--mut);margin-bottom:12px;line-height:1.6">Cadastre os tipos de serviço que você presta. Vão aparecer como sugestão ao criar um novo serviço.</p>
-      <div id="meus-srvs-lista" style="margin-bottom:10px"></div>
-      <div style="display:flex;gap:8px">
-        <input class="fi" id="novo-srv-tipo" placeholder="Ex: Tipo de serviço que você presta..." style="flex:1">
-        <button class="btn btn-org" onclick="adicionarMeuSrv()">+ Add</button>
-      </div>
     </div>
     <div class="cfg-sec">
       <div class="cfg-t"><span data-ico="sliders"></span> Recursos ativos</div>
@@ -1253,6 +1229,19 @@ div:empty[style*="font-size:3rem"]{display:none!important}
 </div>
 
 <!-- ═══ MODAIS ═══ -->
+
+<!-- Tipos de serviço -->
+<div class="overlay" id="m-tipos-servico">
+  <div class="modal">
+    <div class="mt">Tipos de serviço <button class="xbtn" onclick="fecha('m-tipos-servico')">✕</button></div>
+    <p style="font-size:.83rem;color:var(--mut);line-height:1.55;margin:-4px 0 16px">Use seus serviços mais comuns para agilizar novos agendamentos.</p>
+    <div id="meus-srvs-lista" style="margin-bottom:12px"></div>
+    <div style="display:flex;gap:8px">
+      <input class="fi" id="novo-srv-tipo" placeholder="Ex.: Instalação elétrica" style="flex:1" onkeydown="if(event.key==='Enter') adicionarMeuSrv()">
+      <button class="btn btn-org" onclick="adicionarMeuSrv()">Adicionar</button>
+    </div>
+  </div>
+</div>
 
 <!-- Converter Orçamento em Serviço -->
 <div class="overlay" id="m-conv-orc">
@@ -3095,7 +3084,110 @@ function renderPrioridades(){
   });
 }
 
+let agendaMesAtual = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let agendaDiaSelecionado = hj();
+
+function chaveDataAgenda(ano, mes, dia){
+  return `${ano}-${String(mes + 1).padStart(2,'0')}-${String(dia).padStart(2,'0')}`;
+}
+
+function dataAgendaLegivel(chave){
+  return new Date(`${chave}T12:00:00`).toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'});
+}
+
+function classeAgendaServico(srv){
+  return srv.sts_srv === 'Em andamento' ? 'andamento' : srv.sts_srv === 'Realizado' ? 'realizado' : srv.sts_srv === 'Cancelado' ? 'cancelado' : '';
+}
+
+function moverMesAgenda(delta){
+  agendaMesAtual = new Date(agendaMesAtual.getFullYear(), agendaMesAtual.getMonth() + delta, 1);
+  renderAgendaDashboard();
+}
+
+function irHojeAgenda(){
+  const hoje = new Date();
+  agendaMesAtual = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+  agendaDiaSelecionado = hj();
+  renderAgendaDashboard();
+}
+
+function selecionarDiaAgenda(chave){
+  agendaDiaSelecionado = chave;
+  renderAgendaDashboard();
+}
+
+function renderAgendaDashboard(){
+  const cal = document.getElementById('agenda-calendario');
+  const mesLabel = document.getElementById('agenda-mes-label');
+  const diaLabel = document.getElementById('agenda-dia-label');
+  const diaLista = document.getElementById('agenda-dia-lista');
+  if(!cal || !mesLabel || !diaLabel || !diaLista) return;
+
+  const ano = agendaMesAtual.getFullYear();
+  const mes = agendaMesAtual.getMonth();
+  mesLabel.textContent = new Intl.DateTimeFormat('pt-BR', {month:'long', year:'numeric'}).format(agendaMesAtual);
+
+  const porDia = D.servicos.reduce((mapa, srv) => {
+    if(srv.dt) (mapa[srv.dt] ||= []).push(srv);
+    return mapa;
+  }, {});
+  const primeiroDia = new Date(ano, mes, 1).getDay();
+  const espacos = (primeiroDia + 6) % 7;
+  const totalDias = new Date(ano, mes + 1, 0).getDate();
+  const semana = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+  let html = semana.map(nome => `<div class="agenda-weekday">${nome}</div>`).join('');
+  html += Array.from({length:espacos}, () => '<div class="agenda-day empty"></div>').join('');
+  for(let dia = 1; dia <= totalDias; dia++){
+    const chave = chaveDataAgenda(ano, mes, dia);
+    const itens = porDia[chave] || [];
+    const pontos = itens.slice(0,3).map(srv => `<span class="agenda-dot ${classeAgendaServico(srv)}"></span>`).join('') + (itens.length > 3 ? `<span class="agenda-dot-more">+${itens.length - 3}</span>` : '');
+    html += `<button type="button" class="agenda-day ${chave === hj() ? 'today' : ''} ${chave === agendaDiaSelecionado ? 'selected' : ''}" onclick="selecionarDiaAgenda('${chave}')" aria-label="${dia} de ${mes + 1}, ${itens.length} serviços">
+      <span class="agenda-day-number">${dia}</span><span class="agenda-dots">${pontos}</span>
+    </button>`;
+  }
+  cal.innerHTML = html;
+
+  diaLabel.textContent = dataAgendaLegivel(agendaDiaSelecionado);
+  const itensDia = [...(porDia[agendaDiaSelecionado] || [])].sort((a,b) => (a.hr || '').localeCompare(b.hr || ''));
+  diaLista.innerHTML = itensDia.length
+    ? itensDia.map(srv => {
+        return `<button type="button" class="agenda-service" onclick="ir('servicos')">
+          <span class="agenda-service-time">${srv.hr || '--:--'}</span>
+          <span style="min-width:0;flex:1"><span class="agenda-service-name">${srv.cli || 'Cliente não informado'}</span><span class="agenda-service-type">${srv.tipo || 'Serviço'} · ${srv.sts_srv || 'Agendado'}</span></span>
+          ${bdg(srv.sts_srv || 'Agendado')}
+        </button>`;
+      }).join('')
+    : '<div class="agenda-empty">Nenhum serviço para este dia.<br>Escolha outra data ou agende um novo atendimento.</div>';
+}
+
 function rDash(){
+  const mes = hj().slice(0,7);
+  const srvMes = D.servicos.filter(s => (s.dt || '').startsWith(mes));
+  const reais = srvMes.filter(s => s.sts_srv === 'Realizado');
+  const pagos = reais.filter(s => s.sts_pag === 'Pago');
+  const pendentes = D.servicos.filter(s => s.sts_srv === 'Realizado' && s.sts_pag === 'Pendente');
+  const recebido = pagos.reduce((s, item) => s + (+item.val || 0), 0);
+  const aReceber = pendentes.reduce((s, item) => s + (+item.val || 0), 0);
+  const materiais = reais.reduce((s, item) => s + (item.materiais || []).reduce((total, mat) => total + (+mat.val || 0), 0), 0);
+  const despesas = (D.despesas || []).filter(item => (item.dt || '').startsWith(mes)).reduce((s, item) => s + (+item.val || 0), 0);
+  const vendas = D.perfil.modulos?.produtos && D.produtos?.length ? D.produtos.reduce((s, item) => s + ((+item.preco || 0) * (+item.vendidos || 0)), 0) : 0;
+  const lucro = recebido + vendas - materiais - despesas;
+  const oculto = localStorage.getItem('sp_ocultar') === '1';
+  const mascara = '••••••';
+  const setTexto = (id, valor) => { const el = document.getElementById(id); if(el) el.textContent = valor; };
+  setTexto('v-rec', oculto ? mascara : R$(recebido));
+  setTexto('v-pend', oculto ? mascara : R$(aReceber));
+  setTexto('v-lucro', oculto ? mascara : R$(lucro));
+  setTexto('v-rec-h', oculto ? '' : `${pagos.length} ${pagos.length === 1 ? 'serviço pago' : 'serviços pagos'}`);
+  setTexto('v-pend-h', oculto ? '' : `${pendentes.length} ${pendentes.length === 1 ? 'pendência' : 'pendências'}`);
+  const lucroEl = document.getElementById('v-lucro');
+  if(lucroEl) lucroEl.style.color = oculto ? 'var(--mut)' : (lucro >= 0 ? 'var(--grn)' : 'var(--red)');
+  const botaoOcultar = document.getElementById('btn-ocultar');
+  if(botaoOcultar) botaoOcultar.innerHTML = oculto ? iconSvg('eye') + 'Mostrar' : iconSvg('eye-off') + 'Ocultar';
+  renderAgendaDashboard();
+}
+
+function rDashLegado(){
   const mes = hj().slice(0,7);
   const srvMes  = D.servicos.filter(s=>(s.dt||'').startsWith(mes));
   const reais   = srvMes.filter(s=>s.sts_srv==='Realizado');
