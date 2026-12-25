@@ -1,4 +1,4 @@
-const CACHE = 'autonomopro-v30';
+const CACHE = 'autonomopro-v31';
 const FILES = [
   './index.html',
   './orcamento.html',
@@ -19,7 +19,8 @@ function notificationOptions(data = {}) {
     badge: data.badge || NOTIF_BADGE,
     vibrate: data.vibrate || [80, 40, 80],
     tag: data.tag || 'autonomopro',
-    renotify: false,
+    renotify: true,
+    silent: false,
     requireInteraction: !!data.requireInteraction,
     timestamp: Date.now(),
     data: { url: data.url || './' },
