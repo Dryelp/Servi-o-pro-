@@ -749,6 +749,22 @@ input:checked+.slider:before{transform:translateX(21px)}
   .dash-hoje-main{font-size:1.18rem}
 }
 
+
+/* Correções pós-visual (rodada de acabamento) */
+:root{--mut:#a7b6c9}
+.pg-sub,.agenda-month,.agenda-day-title{text-transform:none}
+.agenda-month::first-letter,.agenda-day-title::first-letter{text-transform:uppercase}
+.sc-val,.srv-money-main,.rec-value,.client-stat strong{letter-spacing:-.03em;white-space:nowrap}
+.search-inp{flex:1;min-width:0}
+.srv-note,.srv-materials{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.srv-card-actions{gap:6px}
+.srv-secondary-action{opacity:.92}
+.srv-danger-action{margin-left:auto;opacity:.65}
+.mob-more-menu{background:#0a0f1a!important;backdrop-filter:blur(14px);box-shadow:0 -18px 50px rgba(0,0,0,.55)}
+.empty{padding:28px 18px}
+.sc-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-historico{margin-bottom:14px}
+@media(max-width:760px){.main{padding-bottom:118px}}
 </style>
 </head>
 <body>
@@ -1045,6 +1061,7 @@ input:checked+.slider:before{transform:translateX(21px)}
       </section>
     </div>
 
+    <section class="panel dash-historico" id="dash-historico" style="display:none"></section>
     <div class="dash-money">
       <div class="sc dash-money-main" style="--sc-c:var(--grn);cursor:pointer" onclick="abrirRecebidos()">
         <div class="sc-lbl">Recebido este mês</div>
@@ -1080,7 +1097,7 @@ input:checked+.slider:before{transform:translateX(21px)}
       </div>
     </div>
     <div class="search-bar">
-      <input class="search-inp" id="srv-search" placeholder=" Buscar por cliente ou serviço..." oninput="rServicos()">
+      <input class="search-inp" id="srv-search" placeholder="Buscar cliente ou serviço" oninput="rServicos()">
       <select class="fi" id="srv-filtro" style="width:145px;flex:none" onchange="rServicos()">
         <option value="">Todos</option>
         <option value="Agendado">Agendados</option>
@@ -1095,12 +1112,12 @@ input:checked+.slider:before{transform:translateX(21px)}
   <!-- RECEBIMENTOS -->
   <div class="page" id="pg-recebimentos">
     <div class="topbar">
-      <div><div class="pg-title">Receber</div><div class="pg-sub">Veja quem pagou e quem ainda falta receber</div></div>
+      <div><div class="pg-title">Recebimentos</div><div class="pg-sub">Veja quem pagou e quem ainda falta receber</div></div>
     </div>
     <div class="stats" style="grid-template-columns:repeat(3,1fr)">
-      <div class="sc" style="--sc-c:var(--grn)"><div class="sc-lbl">Recebido no mês</div><div class="sc-val sc-val-sm" id="r-rec">R$ 0,00</div></div>
-      <div class="sc" style="--sc-c:var(--org)"><div class="sc-lbl">Falta receber</div><div class="sc-val sc-val-sm" id="r-pend">R$ 0,00</div></div>
-      <div class="sc" style="--sc-c:var(--brn)"><div class="sc-lbl">Total em serviços</div><div class="sc-val sc-val-sm" id="r-tot">R$ 0,00</div></div>
+      <div class="sc" style="--sc-c:var(--grn)"><div class="sc-lbl">Recebido neste mês</div><div class="sc-val sc-val-sm" id="r-rec">R$ 0,00</div></div>
+      <div class="sc" style="--sc-c:var(--org)"><div class="sc-lbl">Falta receber (total)</div><div class="sc-val sc-val-sm" id="r-pend">R$ 0,00</div></div>
+      <div class="sc" style="--sc-c:var(--brn)"><div class="sc-lbl">Mês + pendências</div><div class="sc-val sc-val-sm" id="r-tot">R$ 0,00</div></div>
     </div>
     <div class="rec-list" id="rec-page-lista"></div>
   </div>
@@ -1111,6 +1128,7 @@ input:checked+.slider:before{transform:translateX(21px)}
       <div><div class="pg-title">Clientes</div><div class="pg-sub">Base de clientes cadastrados</div></div>
       <div class="tb-right"><button class="btn btn-org" onclick="abre('m-cli')">+ Novo cliente</button></div>
     </div>
+    <div class="search-bar"><input class="search-inp" id="cli-search" placeholder="Buscar cliente ou telefone" oninput="rClientes()"></div>
     <div class="client-list" id="cli-lista"></div>
   </div>
 
@@ -1135,11 +1153,11 @@ input:checked+.slider:before{transform:translateX(21px)}
   <!-- ORÇAMENTOS -->
   <div class="page" id="pg-orcamentos">
     <div class="topbar">
-      <div><div class="pg-title">Orçamentos</div><div class="pg-sub">Orçamentos para visitas prévias — independente dos serviços</div></div>
+      <div><div class="pg-title">Orçamentos</div><div class="pg-sub">Orçamentos para visitas prévias — independentes dos serviços</div></div>
       <div class="tb-right"><button class="btn btn-org" onclick="abrirNovoOrc()">+ Novo orçamento</button></div>
     </div>
     <div class="search-bar">
-      <input class="search-inp" id="orc-search" placeholder=" Buscar por cliente, descrição..." oninput="rOrcamentos()">
+      <input class="search-inp" id="orc-search" placeholder="Buscar cliente ou descrição" oninput="rOrcamentos()">
       <select class="fi" id="orc-filtro-sts" style="width:145px;flex:none" onchange="rOrcamentos()">
         <option value="">Todos status</option>
         <option>Pendente</option><option>Enviado</option><option>Aprovado</option><option>Convertido</option><option>Recusado</option>
@@ -1172,7 +1190,7 @@ input:checked+.slider:before{transform:translateX(21px)}
     <div class="topbar">
       <div><div class="pg-title">Central de trabalho</div><div class="pg-sub">Pendências, próximos serviços e oportunidades para fechar</div></div>
       <div class="tb-right">
-        <button class="btn btn-gho btn-sm" onclick="limparNotifs()">Limpar tudo</button>
+        <button class="btn btn-gho btn-sm" id="btn-limpar-notifs" onclick="limparNotifs()">Limpar tudo</button>
         <button class="btn btn-org" id="btn-ativar" onclick="ativarNotifs()">Ativar alertas</button>
       </div>
     </div>
@@ -3139,6 +3157,7 @@ function ir(pg, el, opts){
     if(mi >= 0) document.querySelectorAll('.mb')[mi]?.classList.add('on');
   }
   fecharMais();
+  if(atual !== pg && !opts.keepScroll) window.scrollTo({top:0,behavior:'instant'});
   render();
   // Reaplicar segmento sempre que navegar - mantém paleta e ícones
   if(typeof SEGMENTOS !== 'undefined' && D.perfil.segmento){
@@ -3643,6 +3662,17 @@ function rDash(){
   const botaoOcultar = document.getElementById('btn-ocultar');
   if(botaoOcultar) botaoOcultar.innerHTML = oculto ? iconSvg('eye') + 'Mostrar' : iconSvg('eye-off') + 'Ocultar';
   renderHojeCard();
+  const histEl=document.getElementById('dash-historico');
+  if(histEl){
+    if(!srvMes.length && D.servicos.length){
+      const ultimos=[...D.servicos].filter(x=>x.dt).sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')).slice(0,3);
+      const nomeMes=new Intl.DateTimeFormat('pt-BR',{month:'long'}).format(new Date());
+      histEl.style.display='block';
+      histEl.innerHTML='<div class="agenda-day-kicker">Sem movimento em '+nomeMes+' — seu histórico continua aqui</div>'+
+        ultimos.map(x=>'<div class="ag-row" style="cursor:pointer" onclick="ir(\'servicos\')"><div class="ag-time">'+fd(x.dt)+'</div><div style="flex:1"><div class="ag-name">'+htmlSafe(x.cli||'—')+'</div><div class="ag-srv">'+htmlSafe(x.tipo||'—')+'</div></div><div>'+bdg(x.sts_srv)+'</div></div>').join('')+
+        '<button class="btn btn-gho btn-sm" style="margin-top:10px" onclick="ir(\'servicos\')">Ver todo o histórico</button>';
+    } else histEl.style.display='none';
+  }
   renderAgendaDashboard();
 }
 
@@ -3953,7 +3983,10 @@ function rClientes(){
     </div>`;
     return;
   }
-  el.innerHTML = D.clientes.map((c,i)=>{
+  const buscaCli=(document.getElementById('cli-search')?.value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+  const clientesVisiveis=D.clientes.map((c,i)=>({c,i})).filter(({c})=>!buscaCli||[c.nm,c.wpp,c.srv,c.end].some(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(buscaCli)));
+  if(!clientesVisiveis.length){el.innerHTML='<div class="empty">Nenhum cliente encontrado nessa busca</div>';return;}
+  el.innerHTML = clientesVisiveis.map(({c,i})=>{
     const servicos = D.servicos.filter(s=>s.cli===c.nm);
     const orcs = D.orcamentos.filter(o=>o.cli===c.nm);
     const orcsAbertos = orcs.filter(o=>['Pendente','Enviado'].includes(o.sts));
@@ -7355,6 +7388,7 @@ function addNotif(tipo,title,msg,key,action){
 
 function renderNotifs(){
   const el     = document.getElementById('notif-list');
+  const btnLimpar=document.getElementById('btn-limpar-notifs'); if(btnLimpar) btnLimpar.style.display=D.notifs.length?'':'none';
   if(!el) return;
   const icoMap = {resumo:'bar-chart',agenda:'bell',cobranca:'wallet',orcamento:'clipboard',sistema:'sliders'};
   const corMap = {resumo:'rgba(34,211,238,.15)',agenda:'rgba(52,211,153,.15)',cobranca:'rgba(255,107,26,.16)',orcamento:'rgba(251,191,36,.15)',sistema:'rgba(148,163,184,.14)'};
