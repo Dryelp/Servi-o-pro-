@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#ea580c">
+<meta name="theme-color" content="#080b12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>AutônomoPro</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -493,6 +493,262 @@ div:empty[style*="font-size:3rem"]{display:none!important}
   tbody td{padding:7px 10px}
   thead th{padding:7px 10px}
 }
+
+/* ════════════════════════════════════════════════════════════
+   VISUAL TECNOLÓGICO EQUILIBRADO
+   Azul-marinho escuro + grade sutil, laranja de comando,
+   ciano só para dados, verde para dinheiro. Sem serifada.
+   ════════════════════════════════════════════════════════════ */
+:root{
+  color-scheme:dark;
+  --bg:#080b12;--sur:#0d1220;--sur2:#111827;--bor:#1f2937;
+  --brn:#f1f5f9;--brn2:#cbd5e1;
+  --org:#ff6b1a;--org2:#ff8a3d;--org-bg:rgba(255,107,26,.13);
+  --grn:#34d399;--grn-bg:rgba(52,211,153,.13);
+  --red:#f87171;--red-bg:rgba(248,113,113,.13);
+  --blu:#22d3ee;--blu-bg:rgba(34,211,238,.12);
+  --pur:#a78bfa;--pur-bg:rgba(167,139,250,.14);
+  --txt:#e2e8f0;--mut:#94a3b8;
+  --rad:16px;--shd:0 10px 30px rgba(0,0,0,.35);--shd2:0 16px 40px rgba(0,0,0,.5);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+body{
+  background:
+    linear-gradient(rgba(148,163,184,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(148,163,184,.045) 1px,transparent 1px),
+    radial-gradient(900px 420px at 85% -10%,rgba(255,107,26,.10),transparent 60%),
+    radial-gradient(700px 380px at -10% 0%,rgba(34,211,238,.07),transparent 55%),
+    var(--bg);
+  background-size:26px 26px,26px 26px,auto,auto,auto;
+  background-attachment:fixed;
+  font-size:15px;
+}
+::selection{background:rgba(255,107,26,.45);color:#fff}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#263449;border-radius:99px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* Tipografia: títulos fortes sem serifada, números em mono */
+.logo-name,.pg-title,.pt,.mt,.srv-cli,.rec-name,.client-name,.orc-name,
+.agenda-month,.agenda-day-title,.agenda-detail-client,.cfg-t,.welcome-title,
+.sc-val,.srv-money-main,.rec-value,.orc-total strong,.expense-value,
+.mat-val-r,.mat-val-g,[style*="Fraunces"]{
+  font-family:'Plus Jakarta Sans',sans-serif!important;letter-spacing:-.02em}
+.pg-title{font-size:1.85rem;font-weight:800;color:var(--brn)}
+.pg-sub{font-size:.88rem;color:var(--mut)}
+.sc-val,.srv-money-main,.rec-value,.orc-total strong,.expense-value,
+.agenda-day-number,.agenda-service-time,.agenda-order-badge,.dash-status-num,
+.notif-time,.mat-val-r,.mat-val-g{font-family:var(--mono)!important}
+.sc-lbl{font-size:.72rem;color:var(--mut)}
+.sc-hint{font-size:.78rem}
+.fl{color:var(--mut);font-size:.74rem}
+
+/* Sidebar */
+.sidebar{background:linear-gradient(180deg,#0a0f1a,#080b12);border-right:1px solid var(--bor)}
+.logo{border-bottom:1px solid var(--bor)}
+.logo-name{font-weight:800}
+.logo-sub{color:var(--mut);font-size:.7rem}
+.nav-sec{color:#5b6b82;font-size:.66rem}
+.nb{color:#94a3b8;font-size:.9rem;padding:11px 12px;border-radius:10px;min-height:44px}
+.nb:hover{background:rgba(148,163,184,.08);color:#e2e8f0}
+.nb.on{background:linear-gradient(135deg,var(--org),#f04e12);color:#fff;font-weight:700;box-shadow:0 8px 20px rgba(255,107,26,.28)}
+.sfoot{color:#5b6b82;border-top:1px solid var(--bor)}
+
+/* Botões: alvos grandes, laranja manda */
+.btn{min-height:42px;padding:10px 17px;border-radius:11px;font-size:.9rem;font-weight:700}
+.btn-sm{min-height:36px;padding:7px 12px;font-size:.8rem}
+.btn-org{background:linear-gradient(135deg,var(--org),#f04e12);color:#fff;box-shadow:0 8px 22px rgba(255,107,26,.30)}
+.btn-org:hover{background:linear-gradient(135deg,#ff7d33,var(--org));box-shadow:0 10px 26px rgba(255,107,26,.4)}
+.btn-brn{background:var(--sur2);color:var(--brn);border:1px solid var(--bor)}
+.btn-brn:hover{background:#182236}
+.btn-gho{background:var(--sur);color:var(--brn2);border:1.5px solid var(--bor)}
+.btn-gho:hover{border-color:var(--org);color:var(--org2)}
+.btn-grn{background:#059669;color:#fff}
+.btn-wpp{background:#1eb85a;color:#fff}
+.btn-pdf{background:var(--blu-bg);color:var(--blu);border:1px solid rgba(34,211,238,.3)}
+.btn-ok{background:var(--grn-bg);color:var(--grn);border:1px solid rgba(52,211,153,.35)}
+.btn-del{background:var(--red-bg);color:var(--red);border:1px solid rgba(248,113,113,.3)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(34,211,238,.45);outline-offset:2px}
+
+/* Cards e painéis */
+.sc,.panel,.tw,.srv-card,.rec-card,.client-card,.orc-card,.expense-card,.cfg-sec,.dash-status-card{
+  background:linear-gradient(180deg,#0e1424,#0b101d);border:1px solid var(--bor);box-shadow:var(--shd)}
+.sc::before{height:3px}
+.ph,.th{background:rgba(148,163,184,.05);border-bottom:1px solid var(--bor)}
+.pt{font-weight:800;color:var(--brn)}
+.srv-card:hover,.client-card:hover,.orc-card:hover{border-color:rgba(255,107,26,.55)}
+.srv-cli,.rec-name,.client-name,.orc-name,.expense-name{color:var(--brn);font-weight:800}
+.srv-tipo,.srv-meta,.rec-sub,.client-sub,.orc-sub,.expense-sub{color:var(--mut);font-size:.83rem}
+.srv-note,.orc-note,.client-stat,.priority-item,.module-card{background:rgba(148,163,184,.06);border-color:var(--bor)}
+.client-stat strong{color:var(--brn)}
+.pill{background:rgba(148,163,184,.08);border-color:var(--bor);color:var(--mut)}
+.badge{font-size:.73rem;padding:4px 9px}
+.b-o{color:var(--org2)} .b-g{color:var(--grn)} .b-r{color:var(--red)} .b-b{color:var(--blu)} .b-p{color:var(--pur)}
+.empty{color:var(--mut);font-size:.9rem}
+.empty-ico{color:var(--org)}
+.empty-ico .ico{width:34px;height:34px}
+
+/* Tabelas */
+thead th{background:rgba(148,163,184,.05);color:var(--mut);font-size:.7rem}
+tbody td{color:var(--txt);padding:11px 14px}
+tbody tr:hover{background:rgba(148,163,184,.05)}
+
+/* Formulários */
+.fi,.fs,.search-inp{background:#0a0f1a;border:1.5px solid var(--bor);color:var(--txt);
+  min-height:46px;font-size:.95rem;border-radius:11px}
+.fi:focus,.fs:focus,.search-inp:focus{border-color:var(--org);box-shadow:0 0 0 3px rgba(255,107,26,.18)}
+.fi::placeholder,.search-inp::placeholder{color:#64748b}
+select.fi option,select.fs option{background:#0d1220;color:var(--txt)}
+input[type="date"].fi,input[type="time"].fi,input[type="month"].fi{color-scheme:dark}
+textarea.fi{min-height:80px}
+.switch .slider{background:#263449}
+.switch{width:48px;height:27px}
+.slider:before{width:21px;height:21px;background:#e2e8f0}
+input:checked+.slider{background:var(--org)}
+input:checked+.slider:before{transform:translateX(21px)}
+.tl{font-size:.92rem;color:var(--brn)} .ts{font-size:.79rem;color:var(--mut)}
+
+/* Modais e folhas */
+.overlay{background:rgba(3,6,12,.72)}
+.modal{background:linear-gradient(180deg,#101827,#0b101d);border:1px solid var(--bor);
+  box-shadow:0 28px 70px rgba(0,0,0,.6);border-radius:18px}
+.mt{font-weight:800;color:var(--brn);font-size:1.18rem}
+.xbtn{width:36px;height:36px;background:rgba(148,163,184,.1);color:var(--mut);border-radius:9px}
+.xbtn:hover{background:rgba(248,113,113,.18);color:var(--red)}
+.welcome-overlay{background:rgba(3,6,12,.82)}
+.welcome-box{background:linear-gradient(180deg,#101827,#0b101d);border:1px solid var(--bor);
+  box-shadow:0 28px 70px rgba(0,0,0,.65)}
+.welcome-title{font-weight:800;color:var(--brn)}
+.welcome-sub{color:var(--mut);font-size:.9rem}
+.signature-preview{background:#0a0f1a;border-color:var(--bor)}
+.signature-preview img{background:#fff;border-radius:8px;padding:4px}
+
+/* Toast */
+.toast{background:#111827;border:1px solid var(--bor);color:var(--brn);font-size:.9rem;
+  box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.toast.t-ok{background:#065f46;border-color:rgba(52,211,153,.5)}
+.toast.t-err{background:#7f1d1d;border-color:rgba(248,113,113,.5)}
+.toast.t-info{background:#9a3412;border-color:rgba(255,107,26,.55)}
+
+/* Dashboard: saudação forte + cartão de hoje */
+.dash-hero{background:transparent;border:0;box-shadow:none;padding:4px 2px 2px;margin-bottom:12px}
+.dash-hero .pg-title{font-size:2rem;font-weight:800}
+.dash-hero .pg-sub{font-size:.92rem;text-transform:capitalize}
+.dash-hoje{position:relative;overflow:hidden;border-radius:18px;margin-bottom:14px;
+  background:linear-gradient(135deg,rgba(255,107,26,.16),rgba(13,18,32,.96) 55%),#0d1220;
+  border:1px solid rgba(255,107,26,.45);box-shadow:0 16px 38px rgba(0,0,0,.45);padding:18px}
+.dash-hoje::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--org)}
+.dash-hoje-kicker{font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--blu);margin-bottom:7px}
+.dash-hoje-main{font-size:1.32rem;font-weight:800;color:var(--brn);line-height:1.25;letter-spacing:-.02em}
+.dash-hoje-main .hora{font-family:var(--mono);color:var(--org2)}
+.dash-hoje-sub{font-size:.92rem;color:var(--mut);line-height:1.5;margin-top:6px}
+.dash-hoje-sub strong{color:var(--grn);font-family:var(--mono)}
+.dash-hoje-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dash-hoje-actions .btn{flex:1 1 140px;justify-content:center;min-height:48px;font-size:.95rem}
+.dash-alert{background:#111827;border:1px solid rgba(255,107,26,.4)}
+.dash-alert span{color:var(--org2)}
+.dash-alert-actions button{background:var(--org);color:#fff}
+
+/* Agenda: calendário compacto, dia selecionado em bloco laranja */
+.agenda-toolbar{background:transparent}
+.agenda-month{font-weight:800;color:var(--brn);font-size:1.12rem}
+.agenda-nav-btn{width:38px;height:38px;background:var(--sur2);border-color:var(--bor);color:var(--brn2);border-radius:10px}
+.agenda-nav-btn:hover{border-color:var(--org);color:var(--org2);background:var(--org-bg)}
+.agenda-today-btn{color:var(--org2);font-size:.82rem;padding:8px 6px}
+.agenda-grid{gap:3px;padding:10px}
+.agenda-weekday{font-family:var(--mono);font-size:.66rem;color:#64748b;letter-spacing:.08em}
+.agenda-day{min-height:44px;border-radius:11px;color:var(--mut)}
+.agenda-day:hover{background:rgba(255,107,26,.1);border-color:rgba(255,107,26,.35)}
+.agenda-day-number{width:30px;height:30px;font-size:.86rem;font-weight:600}
+.agenda-day.today .agenda-day-number{background:rgba(34,211,238,.16);color:var(--blu);box-shadow:inset 0 0 0 1.5px rgba(34,211,238,.55)}
+.agenda-day.selected{background:var(--org-bg);border-color:var(--org)}
+.agenda-day.selected .agenda-day-number{background:linear-gradient(135deg,var(--org),#f04e12);color:#fff;font-weight:800;box-shadow:0 6px 16px rgba(255,107,26,.4)}
+.agenda-dot{background:var(--blu)} .agenda-dot.andamento{background:var(--pur)}
+.agenda-dot.realizado{background:var(--grn)} .agenda-dot.cancelado{background:var(--red)}
+.agenda-day-head{background:transparent}
+.agenda-day-kicker{font-family:var(--mono);color:var(--org2);font-size:.7rem;letter-spacing:.12em}
+.agenda-day-title{font-weight:800;color:var(--brn);text-transform:capitalize}
+.agenda-day-summary{font-size:.85rem;color:var(--mut)}
+.agenda-day-summary strong{color:var(--brn)}
+.agenda-service{background:rgba(148,163,184,.05);border-color:var(--bor);border-radius:14px;padding:13px}
+.agenda-service:hover{border-color:rgba(255,107,26,.55)}
+.agenda-service.next{border-color:var(--org);background:linear-gradient(135deg,rgba(255,107,26,.15),rgba(148,163,184,.04));box-shadow:0 10px 26px rgba(255,107,26,.16)}
+.agenda-order-badge{background:linear-gradient(135deg,var(--org),#f04e12);color:#fff;border-radius:11px;width:38px;height:38px;font-size:.85rem}
+.agenda-service.done .agenda-order-badge{background:#065f46}
+.agenda-service.andamento .agenda-order-badge{background:#5b21b6}
+.agenda-service-time{color:var(--blu);font-size:.8rem}
+.agenda-service-name{color:var(--brn);font-size:.98rem}
+.agenda-service-type{color:var(--txt);font-size:.86rem}
+.agenda-service-address{color:var(--mut);font-size:.8rem}
+.agenda-next-chip{background:var(--org);font-size:.66rem}
+.agenda-empty{background:rgba(148,163,184,.04);border-color:var(--bor);color:var(--mut);font-size:.9rem}
+.agenda-empty strong{color:var(--brn);font-size:1rem}
+.agenda-detail-hero{background:linear-gradient(135deg,rgba(255,107,26,.14),rgba(148,163,184,.04));border-color:rgba(255,107,26,.4)}
+.agenda-detail-client{font-weight:800;color:var(--brn)}
+.agenda-detail-item{background:rgba(148,163,184,.05);border-color:var(--bor)}
+.agenda-detail-value{color:var(--brn)} .agenda-detail-value.normal{color:var(--txt)}
+.ag-row{background:rgba(148,163,184,.05);border-color:var(--bor)}
+.ag-row:hover{background:var(--org-bg);border-color:var(--org)}
+.ag-time{font-family:var(--mono);color:var(--blu)}
+
+/* Notificações / prioridades */
+.notif-shell{background:linear-gradient(180deg,#0e1424,#0b101d);border-color:var(--bor)}
+.notif-list-inner{background:transparent}
+.notif-item{background:rgba(148,163,184,.05);border-color:var(--bor);box-shadow:none}
+.notif-item.unread{background:rgba(255,107,26,.07);border-color:rgba(255,107,26,.4)}
+.notif-title{color:var(--brn);font-size:.94rem}
+.notif-msg{font-size:.84rem}
+.notif-time{background:rgba(148,163,184,.08);border-color:var(--bor);color:var(--mut)}
+.notif-ico{box-shadow:none}
+.notif-ico .ico{color:var(--brn)}
+.priority-item:hover{background:rgba(148,163,184,.09)}
+.priority-item strong{color:var(--brn);font-size:.92rem}
+.priority-item span{font-size:.82rem}
+
+/* Gráficos e caixas de lucro */
+.cb:not(.now){background:#334155;opacity:.75}
+.lucro-box{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.35)}
+.orc-next{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.35);color:#a7f3d0}
+.module-card:hover{background:rgba(148,163,184,.09)}
+
+/* Neutraliza fundos claros hardcoded em templates e estilos inline */
+[style*="background:#fff"],[style*="background: #fff"],[style*="background:#ffffff"],
+[style*="background:#fff7ed"],[style*="background:#f5f0e8"],[style*="background:#fafafa"],
+[style*="background:#f7f7f8"],[style*="background:#f4f4f5"]{
+  background:rgba(148,163,184,.07)!important}
+[style*="linear-gradient(135deg,#fff"],[style*="linear-gradient(180deg,#fff"],
+[style*="linear-gradient(135deg, #fff"]{background:rgba(148,163,184,.07)!important}
+[style*="color:#14532d"],[style*="color:#15803d"]{color:var(--grn)!important}
+[style*="color:#9b2a2a"],[style*="color:#b91c1c"]{color:var(--red)!important}
+#update-banner button{background:#fff!important;color:#065f46!important}
+
+/* Menu mobile: nomes completos e + central laranja */
+@media(max-width:900px){
+  .main{padding:14px 12px 96px}
+  .dash-hero .pg-title{font-size:1.7rem}
+  .mob-bar{background:rgba(8,11,18,.96);backdrop-filter:blur(10px);border-top:1px solid var(--bor);
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));align-items:flex-end}
+  .mb{color:#7d8da3;font-size:.68rem;font-weight:700;min-height:52px;border-radius:12px}
+  .mb.on{color:var(--org2)}
+  .mb .mi .ico{width:22px;height:22px}
+  .mb-add{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;
+    cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:.68rem;font-weight:800;color:var(--org2)}
+  .mb-add-circle{width:54px;height:54px;margin-top:-26px;border-radius:50%;
+    background:linear-gradient(135deg,var(--org),#f04e12);color:#fff;font-size:1.9rem;font-weight:700;
+    display:flex;align-items:center;justify-content:center;line-height:1;
+    box-shadow:0 12px 28px rgba(255,107,26,.45);border:4px solid #080b12}
+  .mb-add:active .mb-add-circle{transform:scale(.94)}
+  .mob-more-menu{background:rgba(10,15,26,.98);border-top:1px solid var(--bor);bottom:76px;padding:12px}
+  .mob-more-btn{background:rgba(148,163,184,.08);color:var(--mut);font-size:.74rem;min-height:58px;border-radius:12px}
+  .mob-more-btn:hover,.mob-more-btn.on{background:var(--org);color:#fff}
+  .toast{left:12px;right:12px;bottom:92px;max-width:none}
+  .agenda-day{min-height:46px}
+  .dash-hoje{padding:16px 15px}
+  .dash-hoje-main{font-size:1.18rem}
+}
+
 </style>
 </head>
 <body>
@@ -763,6 +1019,8 @@ div:empty[style*="font-size:3rem"]{display:none!important}
         </div>
       </div>
     </div>
+
+    <section class="dash-hoje" id="dash-hoje" aria-label="Resumo de hoje"></section>
 
     <div class="agenda-workspace">
       <section class="panel agenda-panel" aria-label="Agenda mensal">
@@ -1256,8 +1514,8 @@ div:empty[style*="font-size:3rem"]{display:none!important}
 <div class="mob-bar">
   <button class="mb on" onclick="ir('dashboard',this)"><span class="mi" data-ico="home"></span>Início</button>
   <button class="mb" onclick="ir('servicos',this)"><span class="mi" data-ico="wrench"></span>Serviços</button>
-  <button class="mb" onclick="ir('orcamentos',this)"><span class="mi" data-ico="clipboard"></span>Orçam.</button>
-  <button class="mb" onclick="ir('recebimentos',this)"><span class="mi" data-ico="wallet"></span>Receb.</button>
+  <button class="mb-add" onclick="abreSrv()" aria-label="Novo serviço"><span class="mb-add-circle">+</span>Novo</button>
+  <button class="mb" onclick="ir('orcamentos',this)"><span class="mi" data-ico="clipboard"></span>Orçamentos</button>
   <button class="mb" id="mb-mais" onclick="toggleMais()"><span class="mi" data-ico="menu"></span>Mais<span class="mn-dot" id="mob-dot"></span></button>
 </div>
 <div class="mob-more-menu" id="mob-more">
@@ -1265,6 +1523,7 @@ div:empty[style*="font-size:3rem"]{display:none!important}
   <button class="mob-more-btn" id="mob-produtos" style="display:none" onclick="ir('produtos');fecharMais()"><span class="mi" data-ico="shopping-bag"></span>Produtos</button>
   <button class="mob-more-btn" id="mob-materiais" style="display:none" onclick="ir('materiais');fecharMais()"><span class="mi" data-ico="package"></span>Materiais</button>
   <button class="mob-more-btn" id="mob-ajudantes" style="display:none" onclick="ir('ajudantes');fecharMais()"><span class="mi" data-ico="users"></span>Ajudantes</button>
+  <button class="mob-more-btn" onclick="ir('recebimentos');fecharMais()"><span class="mi" data-ico="wallet"></span>Recebimentos</button>
   <button class="mob-more-btn" onclick="ir('despesas');fecharMais()"><span class="mi" data-ico="receipt"></span>Despesas</button>
   <button class="mob-more-btn" onclick="ir('relatorio');fecharMais()"><span class="mi" data-ico="bar-chart"></span>Relatórios</button>
   <button class="mob-more-btn" onclick="ir('notificacoes');fecharMais()"><span class="mi" data-ico="bell"></span>Notificações</button>
@@ -1879,6 +2138,7 @@ function aplicarSegmento(seg){
   if(L){
     // Botões de novo serviço
     document.querySelectorAll('[onclick="abreSrv()"]').forEach(b=>{
+      if(b.classList.contains('mb-add')) return; // botão + central do menu mobile
       if(b.textContent.includes('Novo')||b.textContent.includes('Cadastrar'))
         b.textContent = b.textContent.includes('primeiro')
           ? '+ Cadastrar primeiro ' + L.servico.toLowerCase()
@@ -2874,7 +3134,7 @@ function ir(pg, el, opts){
     const navMap = ['dashboard','servicos','recebimentos','despesas','clientes','produtos','materiais','ajudantes','orcamentos','relatorio','notificacoes','perfil'];
     const ni = navMap.indexOf(pg);
     if(ni >= 0) document.querySelectorAll('.nb')[ni]?.classList.add('on');
-    const mobMap = ['dashboard','servicos','orcamentos','recebimentos'];
+    const mobMap = ['dashboard','servicos','orcamentos'];
     const mi = mobMap.indexOf(pg);
     if(mi >= 0) document.querySelectorAll('.mb')[mi]?.classList.add('on');
   }
@@ -2902,7 +3162,7 @@ function toggleMais(){
 }
 function fecharMais(){
   document.getElementById('mob-more').classList.remove('open');
-  if(!['dashboard','servicos','orcamentos','recebimentos'].includes(paginaAtiva()))
+  if(!['dashboard','servicos','orcamentos'].includes(paginaAtiva()))
     document.getElementById('mb-mais')?.classList.remove('on');
 }
 function paginaAtiva(){ return document.querySelector('.page.active')?.id.replace('pg-','') || ''; }
@@ -3274,7 +3534,7 @@ function renderAgendaDashboard(){
   if(diaResumo){
     diaResumo.innerHTML = itensDia.length
       ? `<strong>${itensDia.length} ${itensDia.length === 1 ? 'serviço' : 'serviços'} neste dia</strong>${comHorario.length ? ` · começa às ${comHorario[0]}${comHorario.length > 1 ? ' · último às ' + comHorario[comHorario.length - 1] : ''}` : ' · sem horário definido'}<br>Toque num serviço para ver endereço e detalhes.`
-      : 'Nenhum serviço marcado para este dia.';
+      : 'Toque em outro dia do calendário ou agende um novo atendimento.';
   }
   const agora = new Date();
   const horaAgora = `${String(agora.getHours()).padStart(2,'0')}:${String(agora.getMinutes()).padStart(2,'0')}`;
@@ -3303,6 +3563,61 @@ function renderAgendaDashboard(){
     : '<div class="agenda-empty"><strong>Dia livre por aqui</strong><span>Nenhum serviço para este dia.<br>Escolha outra data ou agende um novo atendimento.</span></div>';
 }
 
+
+function renderHojeCard(){
+  const box = document.getElementById('dash-hoje');
+  if(!box) return;
+  const hoje = hj();
+  const doDia = ordenarServicosAgenda(D.servicos.filter(s => s.dt === hoje && s.sts_srv !== 'Cancelado'));
+  const agora = new Date();
+  const horaAgora = `${String(agora.getHours()).padStart(2,'0')}:${String(agora.getMinutes()).padStart(2,'0')}`;
+  const proximo = doDia.find(s => s.sts_srv === 'Em andamento')
+    || doDia.find(s => (s.sts_srv || 'Agendado') === 'Agendado' && (!horarioAgenda(s) || horarioAgenda(s) >= horaAgora));
+  const restantes = doDia.filter(s => s.sts_srv !== 'Realizado').length;
+  const previsto = doDia.filter(s => s.sts_srv !== 'Realizado')
+    .reduce((total, s) => total + (+s.val || 0), 0);
+  const oculto = localStorage.getItem('sp_ocultar') === '1';
+  if(!doDia.length){
+    box.innerHTML = `
+      <div class="dash-hoje-kicker">Hoje</div>
+      <div class="dash-hoje-main">Dia livre. Bora encher essa agenda?</div>
+      <div class="dash-hoje-sub">Nenhum serviço marcado para hoje. Um orçamento enviado agora pode virar o serviço de amanhã.</div>
+      <div class="dash-hoje-actions">
+        <button class="btn btn-org" onclick="abreSrv()">+ Agendar serviço</button>
+        <button class="btn btn-gho" onclick="abrirNovoOrc()">Novo orçamento</button>
+      </div>`;
+    return;
+  }
+  if(!proximo){
+    box.innerHTML = `
+      <div class="dash-hoje-kicker">Hoje · missão cumprida</div>
+      <div class="dash-hoje-main">Todos os ${doDia.length} ${doDia.length === 1 ? 'serviço' : 'serviços'} de hoje concluídos.</div>
+      <div class="dash-hoje-sub">Confere os pagamentos pendentes e já deixa o próximo dia engatilhado.</div>
+      <div class="dash-hoje-actions">
+        <button class="btn btn-org" onclick="abrirAReceber()">Ver a receber</button>
+        <button class="btn btn-gho" onclick="abreSrv()">+ Agendar serviço</button>
+      </div>`;
+    return;
+  }
+  const i = D.servicos.indexOf(proximo);
+  const ordem = doDia.indexOf(proximo) + 1;
+  const hr = horarioAgenda(proximo);
+  const cli = (D.clientes || []).find(c => String(c.nm || '').trim().toLowerCase() === String(proximo.cli || '').trim().toLowerCase());
+  const endereco = proximo.end || cli?.end || '';
+  const emAndamento = proximo.sts_srv === 'Em andamento';
+  box.innerHTML = `
+    <div class="dash-hoje-kicker">${emAndamento ? 'Agora · em andamento' : 'Próximo serviço'} · ${ordem}º de ${doDia.length} hoje</div>
+    <div class="dash-hoje-main">${hr ? `<span class="hora">${hr}</span> · ` : ''}${htmlSafe(proximo.cli || 'Cliente')} — ${htmlSafe(proximo.tipo || 'serviço')}</div>
+    <div class="dash-hoje-sub">${endereco ? htmlSafe(endereco) + ' · ' : ''}${restantes} ${restantes === 1 ? 'serviço restante' : 'serviços restantes'} hoje${previsto && !oculto ? ` · <strong>${R$(previsto)}</strong> previstos` : ''}</div>
+    <div class="dash-hoje-actions">
+      ${emAndamento
+        ? `<button class="btn btn-org" onclick="abrirFinalizar(${i})">Finalizar serviço</button>`
+        : `<button class="btn btn-org" onclick="iniciarSrv(${i})">▶ Iniciar agora</button>`}
+      ${endereco ? `<a class="btn btn-gho" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(endereco)}" target="_blank" rel="noopener">Como chegar</a>` : ''}
+      <button class="btn btn-gho" onclick="abrirDetalheAgendaSrv(${i}, ${ordem})">Detalhes</button>
+    </div>`;
+}
+
 function rDash(){
   const mes = hj().slice(0,7);
   const srvMes = D.servicos.filter(s => (s.dt || '').startsWith(mes));
@@ -3327,6 +3642,7 @@ function rDash(){
   if(lucroEl) lucroEl.style.color = oculto ? 'var(--mut)' : (lucro >= 0 ? 'var(--grn)' : 'var(--red)');
   const botaoOcultar = document.getElementById('btn-ocultar');
   if(botaoOcultar) botaoOcultar.innerHTML = oculto ? iconSvg('eye') + 'Mostrar' : iconSvg('eye-off') + 'Ocultar';
+  renderHojeCard();
   renderAgendaDashboard();
 }
 
@@ -3493,7 +3809,14 @@ function rChart(){
 
 function rServicos(){
   const filtro = document.getElementById('srv-filtro')?.value || '';
+  const busca = (document.getElementById('srv-search')?.value || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
   let lista = filtro ? D.servicos.filter(s=>s.sts_srv===filtro) : [...D.servicos];
+  if(busca){
+    lista = lista.filter(s => [s.cli, s.tipo, s.end, s.desc_feito]
+      .some(campo => String(campo || '').normalize('NFD')
+        .replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(busca)));
+  }
   lista = [...lista].sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')||(b.hr||'').localeCompare(a.hr||''));
   lista = lista.filter(s=>s&&s.cli);
   const el = document.getElementById('srv-lista');
@@ -7034,12 +7357,12 @@ function renderNotifs(){
   const el     = document.getElementById('notif-list');
   if(!el) return;
   const icoMap = {resumo:'bar-chart',agenda:'bell',cobranca:'wallet',orcamento:'clipboard',sistema:'sliders'};
-  const corMap = {resumo:'#e0f2fe',agenda:'#dcfce7',cobranca:'#ffedd5',orcamento:'#fef3c7',sistema:'#f5f0e8'};
+  const corMap = {resumo:'rgba(34,211,238,.15)',agenda:'rgba(52,211,153,.15)',cobranca:'rgba(255,107,26,.16)',orcamento:'rgba(251,191,36,.15)',sistema:'rgba(148,163,184,.14)'};
   const labelMap = {resumo:'Resumo',agenda:'Agenda',cobranca:'Financeiro',orcamento:'Orçamento',sistema:'Sistema'};
   el.innerHTML = D.notifs.length
     ? `<div class="notif-list-inner">${D.notifs.map((n,i)=>`
         <div class="notif-item ${n.lida?'':'unread'}" onclick="lerNotif(${i})">
-          <div class="notif-ico" style="background:${corMap[n.tipo]||'#f5f0e8'}">${iconSvg(icoMap[n.tipo]||'bell')}</div>
+          <div class="notif-ico" style="background:${corMap[n.tipo]||'rgba(148,163,184,.14)'}">${iconSvg(icoMap[n.tipo]||'bell')}</div>
           <div style="flex:1">
             <div class="notif-chip">${labelMap[n.tipo]||'Aviso'}</div>
             <div class="notif-title">${n.title}</div>
