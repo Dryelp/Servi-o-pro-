@@ -765,6 +765,21 @@ input:checked+.slider:before{transform:translateX(21px)}
 .sc-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dash-historico{margin-bottom:14px}
 @media(max-width:760px){.main{padding-bottom:118px}}
+
+/* Assistente Seu dia + conserto do estouro do histórico */
+.dash-historico{padding:16px;overflow:hidden}
+.dash-historico .agenda-day-kicker{letter-spacing:.05em;overflow-wrap:anywhere;line-height:1.5}
+.dash-historico .ag-row{min-width:0}
+.dash-historico .ag-srv{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dash-assistente{border-radius:18px;padding:16px;margin-bottom:14px}
+.assistente-kicker{font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.12em;color:var(--org2);text-transform:uppercase}
+.assistente-brief{font-size:1.02rem;font-weight:700;color:var(--brn);line-height:1.45;margin:8px 0 12px}
+.assistente-acao{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--bor)}
+.assistente-num{flex:none;width:34px;height:34px;border-radius:10px;background:var(--org);color:#fff;font-family:var(--mono);font-weight:800;display:flex;align-items:center;justify-content:center}
+.assistente-txt{flex:1;min-width:0}
+.assistente-titulo{font-weight:800;color:var(--brn);line-height:1.3}
+.assistente-msg{font-size:.88rem;color:var(--mut);line-height:1.45;margin-top:3px}
+.assistente-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 </style>
 </head>
 <body>
@@ -1038,6 +1053,7 @@ input:checked+.slider:before{transform:translateX(21px)}
 
     <section class="dash-hoje" id="dash-hoje" aria-label="Resumo de hoje"></section>
 
+    <section class="panel dash-assistente" id="dash-assistente" aria-label="Assistente do dia"></section>
     <div class="agenda-workspace">
       <section class="panel agenda-panel" aria-label="Agenda mensal">
         <div class="agenda-toolbar">
@@ -3637,6 +3653,43 @@ function renderHojeCard(){
     </div>`;
 }
 
+
+function adiarAssistente(chave){
+  try{
+    const mapa=JSON.parse(localStorage.getItem('sp_assistente_depois')||'{}');
+    mapa[chave]=hj();
+    localStorage.setItem('sp_assistente_depois',JSON.stringify(mapa));
+  }catch(e){}
+  renderAssistente();
+}
+function renderAssistente(){
+  const el=document.getElementById('dash-assistente');
+  if(!el || typeof calcularPrioridades!=='function') return;
+  let adiados={};
+  try{ adiados=JSON.parse(localStorage.getItem('sp_assistente_depois')||'{}'); }catch(e){}
+  const itens=calcularPrioridades().filter(i=>adiados[i.key]!==hj()).slice(0,3);
+  const hora=new Date().getHours();
+  const saudacao=hora<12?'Bom dia':hora<18?'Boa tarde':'Boa noite';
+  const nome=(D.perfil.nome||'').split(' ')[0];
+  const hoje=hj();
+  const doDia=D.servicos.filter(x=>x.dt===hoje&&x.sts_srv!=='Cancelado');
+  const pendentes=D.servicos.filter(x=>x.sts_srv==='Realizado'&&x.sts_pag==='Pendente');
+  const totalPend=pendentes.reduce((a,b)=>a+(+b.val||0),0);
+  const oculto=localStorage.getItem('sp_ocultar')==='1';
+  let brief=saudacao+(nome?', '+nome:'')+'. ';
+  brief+=doDia.length?('Hoje você tem '+doDia.length+(doDia.length===1?' serviço':' serviços')+'. '):'Hoje a agenda está livre. ';
+  if(pendentes.length&&!oculto) brief+='Tem '+R$(totalPend)+' pra receber. ';
+  brief+=itens.length?'Nesta ordem, resolve isso:':'Nada urgente por aqui. Aproveita pra prospectar.';
+  const rotulo={agenda:'Ver agenda',cobranca:'Cobrar agora',orcamento:'Ver orçamentos',sistema:'Ver serviços'};
+  el.innerHTML='<div class="assistente-kicker">Seu dia · assistente</div>'+
+    '<div class="assistente-brief">'+htmlSafe(brief)+'</div>'+
+    itens.map((item,idx)=>'<div class="assistente-acao"><div class="assistente-num">'+(idx+1)+'</div>'+
+      '<div class="assistente-txt"><div class="assistente-titulo">'+htmlSafe(item.title)+'</div>'+
+      '<div class="assistente-msg">'+htmlSafe(item.msg)+'</div>'+
+      '<div class="assistente-btns"><button class="btn btn-org btn-sm" onclick="'+item.action+'">'+(rotulo[item.tipo]||'Resolver')+'</button>'+
+      '<button class="btn btn-gho btn-sm" onclick="adiarAssistente(\''+item.key+'\')">Depois</button></div></div></div>').join('');
+}
+
 function rDash(){
   const mes = hj().slice(0,7);
   const srvMes = D.servicos.filter(s => (s.dt || '').startsWith(mes));
@@ -3662,6 +3715,7 @@ function rDash(){
   const botaoOcultar = document.getElementById('btn-ocultar');
   if(botaoOcultar) botaoOcultar.innerHTML = oculto ? iconSvg('eye') + 'Mostrar' : iconSvg('eye-off') + 'Ocultar';
   renderHojeCard();
+  renderAssistente();
   const histEl=document.getElementById('dash-historico');
   if(histEl){
     if(!srvMes.length && D.servicos.length){
