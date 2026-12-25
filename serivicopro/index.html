@@ -294,14 +294,51 @@ tbody td{padding:9px 14px;vertical-align:middle}
 .agenda-day-head{padding:16px;border-bottom:1px solid var(--bor);background:linear-gradient(135deg,#fff 0%,#fff7ed 100%)}
 .agenda-day-kicker{font-size:.66rem;font-weight:800;color:var(--org);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
 .agenda-day-title{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;color:var(--brn)}
-.agenda-day-list{padding:12px;display:grid;gap:8px;flex:1}
-.agenda-service{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--bor);border-radius:10px;background:var(--sur);cursor:pointer;transition:all .15s}
-.agenda-service:hover{border-color:rgba(234,88,12,.45);box-shadow:var(--shd)}
-.agenda-service-time{font-size:.72rem;font-weight:800;color:var(--org);min-width:38px}
-.agenda-service-name{font-size:.81rem;font-weight:800;color:var(--brn)}
-.agenda-service-type{font-size:.7rem;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.agenda-empty{display:flex;align-items:center;justify-content:center;min-height:130px;padding:20px;text-align:center;font-size:.8rem;line-height:1.5;color:var(--mut);border:1px dashed var(--bor);border-radius:10px;background:var(--bg)}
+.agenda-day-summary{font-size:.76rem;color:var(--mut);line-height:1.45;margin-top:4px}
+.agenda-day-summary strong{color:var(--org)}
+.agenda-day-list{padding:12px;display:grid;gap:8px;flex:1;align-content:start}
+.agenda-service{display:flex;align-items:center;gap:11px;width:100%;padding:12px;border:1px solid var(--bor);border-radius:12px;background:var(--sur);cursor:pointer;transition:all .15s;font-family:'Plus Jakarta Sans',sans-serif;text-align:left;color:var(--txt)}
+.agenda-service:hover{border-color:rgba(234,88,12,.45);box-shadow:var(--shd);transform:translateY(-1px)}
+.agenda-service:active{transform:scale(.99)}
+.agenda-service:focus-visible,.agenda-day:focus-visible{outline:3px solid rgba(234,88,12,.35);outline-offset:2px}
+.agenda-service.next{border-color:var(--org);background:linear-gradient(135deg,#fff7ed,#fff);box-shadow:0 6px 18px rgba(234,88,12,.14)}
+.agenda-service.done{opacity:.72}
+.agenda-service.cancelled{opacity:.55}
+.agenda-service-order{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.agenda-order-badge{display:flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;background:var(--org);color:#fff;font-size:.78rem;font-weight:800;box-shadow:0 4px 10px rgba(234,88,12,.25)}
+.agenda-service.andamento .agenda-order-badge{background:var(--pur);box-shadow:none}
+.agenda-service.done .agenda-order-badge{background:var(--grn);box-shadow:none}
+.agenda-service.cancelled .agenda-order-badge{background:var(--mut);box-shadow:none}
+.agenda-service-time{font-size:.72rem;font-weight:800;color:var(--org);white-space:nowrap}
+.agenda-service-main{min-width:0;flex:1}
+.agenda-service-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.agenda-service-name{font-size:.88rem;font-weight:800;color:var(--brn)}
+.agenda-next-chip{font-size:.62rem;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#fff;background:var(--org);border-radius:20px;padding:2px 7px}
+.agenda-service-type{display:block;font-size:.76rem;color:var(--txt);margin-top:3px;line-height:1.35}
+.agenda-service-address{display:flex;align-items:flex-start;gap:5px;font-size:.73rem;color:var(--mut);margin-top:4px;line-height:1.35}
+.agenda-service-address .ico{width:13px;height:13px;color:var(--org);flex:none;margin-top:1px}
+.agenda-service-chevron{font-size:1.25rem;line-height:1;color:var(--mut);flex:none}
+.agenda-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:130px;padding:20px;text-align:center;font-size:.8rem;line-height:1.5;color:var(--mut);border:1px dashed var(--bor);border-radius:10px;background:var(--bg)}
+.agenda-empty strong{color:var(--brn);font-size:.9rem}
 .agenda-day-footer{padding:12px;border-top:1px solid var(--bor)}
+.agenda-detail-hero{background:linear-gradient(135deg,#fff7ed,#fff);border:1px solid rgba(234,88,12,.25);border-radius:14px;padding:16px;margin-bottom:12px}
+.agenda-detail-order{font-size:.68rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--org);margin-bottom:5px}
+.agenda-detail-client{font-family:'Fraunces',serif;font-size:1.35rem;font-weight:700;color:var(--brn);line-height:1.15}
+.agenda-detail-type{font-size:.88rem;color:var(--txt);line-height:1.45;margin-top:5px}
+.agenda-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.agenda-detail-item{background:var(--bg);border:1px solid var(--bor);border-radius:11px;padding:11px 12px;min-width:0}
+.agenda-detail-item.wide{grid-column:1/-1}
+.agenda-detail-label{font-size:.64rem;font-weight:800;letter-spacing:.55px;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.agenda-detail-value{font-size:.88rem;font-weight:700;color:var(--brn);line-height:1.4;overflow-wrap:anywhere}
+.agenda-detail-value.normal{font-weight:500;color:var(--txt)}
+.agenda-detail-actions{display:grid;gap:8px;margin-top:14px}
+.agenda-detail-actions .btn{justify-content:center;padding:11px 14px;text-decoration:none}
+.agenda-detail-actions-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:640px){
+  #m-agenda-srv{align-items:flex-end;padding:0}
+  #m-agenda-srv .modal{width:100%;max-height:94vh;border-radius:18px 18px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+  .agenda-detail-actions-row{grid-template-columns:1fr}
+}
 
 /* CHART */
 .chart-bars{display:flex;align-items:flex-end;gap:4px;height:96px}
@@ -739,10 +776,11 @@ div:empty[style*="font-size:3rem"]{display:none!important}
         </div>
         <div class="agenda-grid" id="agenda-calendario"></div>
       </section>
-      <section class="panel agenda-day-panel" aria-label="Detalhes da agenda">
+      <section class="panel agenda-day-panel" id="agenda-dia-panel" aria-label="Serviços do dia selecionado">
         <div class="agenda-day-head">
-          <div class="agenda-day-kicker">Agenda selecionada</div>
+          <div class="agenda-day-kicker">Serviços deste dia, em ordem de horário</div>
           <div class="agenda-day-title" id="agenda-dia-label"></div>
+          <div class="agenda-day-summary" id="agenda-dia-resumo"></div>
         </div>
         <div class="agenda-day-list" id="agenda-dia-lista"></div>
         <div class="agenda-day-footer"><button class="btn btn-org" style="width:100%;justify-content:center" onclick="abreSrv()">+ Agendar serviço</button></div>
@@ -1547,6 +1585,14 @@ div:empty[style*="font-size:3rem"]{display:none!important}
       <button class="btn btn-wpp" style="justify-content:flex-start" onclick="enviarWpp('concluido')"> Serviço concluído!</button>
       <button class="btn btn-wpp" style="justify-content:flex-start" onclick="enviarWpp('cobranca')"> Lembrete de pagamento</button>
     </div>
+  </div>
+</div>
+
+<!-- Detalhe do serviço clicado na agenda -->
+<div class="overlay" id="m-agenda-srv">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="agenda-srv-titulo">
+    <div class="mt"><span id="agenda-srv-titulo">Detalhe do serviço</span> <button class="xbtn" onclick="fecha('m-agenda-srv')" aria-label="Fechar detalhe do serviço">✕</button></div>
+    <div id="agenda-srv-detalhe"></div>
   </div>
 </div>
 
@@ -3114,12 +3160,80 @@ function irHojeAgenda(){
 function selecionarDiaAgenda(chave){
   agendaDiaSelecionado = chave;
   renderAgendaDashboard();
+  // No celular a lista do dia fica abaixo do calendário: leva o usuário até ela.
+  if(window.matchMedia('(max-width: 900px)').matches){
+    document.getElementById('agenda-dia-panel')?.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+
+function horarioAgenda(srv){
+  const hr = String(srv?.hr || '').trim();
+  const m = hr.match(/^(\d{1,2}):(\d{2})/);
+  return m ? `${m[1].padStart(2,'0')}:${m[2]}` : '';
+}
+
+function ordenarServicosAgenda(lista){
+  return [...lista].sort((a,b) => {
+    const ha = horarioAgenda(a), hb = horarioAgenda(b);
+    if(ha && hb) return ha.localeCompare(hb);
+    if(ha) return -1; // com horário vem antes de quem está sem horário
+    if(hb) return 1;
+    return String(a.cli || '').localeCompare(String(b.cli || ''), 'pt-BR');
+  });
+}
+
+function abrirDetalheAgendaSrv(i, ordem){
+  const srv = D.servicos[i];
+  const box = document.getElementById('agenda-srv-detalhe');
+  if(!srv || !box) return;
+  const cli = (D.clientes || []).find(c => String(c.nm || '').trim().toLowerCase() === String(srv.cli || '').trim().toLowerCase());
+  const endereco = srv.end || cli?.end || '';
+  const hr = horarioAgenda(srv);
+  const status = srv.sts_srv || 'Agendado';
+  const item = (label, valor, wide=false, normal=false) => valor
+    ? `<div class="agenda-detail-item${wide ? ' wide' : ''}"><div class="agenda-detail-label">${label}</div><div class="agenda-detail-value${normal ? ' normal' : ''}">${valor}</div></div>`
+    : '';
+  let acaoPrincipal = '';
+  if(status === 'Agendado') acaoPrincipal = `<button class="btn btn-grn" onclick="fecha('m-agenda-srv');iniciarSrv(${i})">▶ Iniciar este serviço</button>`;
+  else if(status === 'Em andamento') acaoPrincipal = `<button class="btn btn-org" onclick="fecha('m-agenda-srv');abrirFinalizar(${i})">Finalizar este serviço</button>`;
+  else if(status === 'Realizado' && srv.sts_pag === 'Pendente') acaoPrincipal = `<button class="btn btn-ok" onclick="fecha('m-agenda-srv');marcarPago(${i})">Marcar como pago</button>`;
+  const comoChegar = endereco
+    ? `<a class="btn btn-gho" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(endereco)}" target="_blank" rel="noopener">${iconSvg('home')} Como chegar</a>`
+    : '';
+  box.innerHTML = `
+    <div class="agenda-detail-hero">
+      <div class="agenda-detail-order">${ordem}º serviço do dia${hr ? ' · ' + hr : ' · sem horário definido'}</div>
+      <div class="agenda-detail-client">${htmlSafe(srv.cli || 'Cliente não informado')}</div>
+      <div class="agenda-detail-type"><strong>O que fazer:</strong> ${htmlSafe(srv.tipo || 'Serviço não descrito')}${srv.qtd ? ' · ' + htmlSafe(srv.qtd) + ' unid.' : ''}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${bdg(status)}${srv.sts_pag ? bdg(srv.sts_pag) : ''}</div>
+    </div>
+    <div class="agenda-detail-grid">
+      ${item('Data', htmlSafe(dataAgendaLegivel(srv.dt || agendaDiaSelecionado)))}
+      ${item('Horário', hr || 'Não informado')}
+      ${item('Endereço', endereco ? htmlSafe(endereco) : 'Endereço não informado', true, !endereco)}
+      ${item('Valor combinado', srv.val ? R$(srv.val) : 'A combinar')}
+      ${item('Pagamento', srv.pag ? htmlSafe(srv.pag) : (srv.sts_pag ? htmlSafe(srv.sts_pag) : ''))}
+      ${srv.entrada ? item('Entrada / saldo', `${R$(srv.entrada)} / ${R$(srv.saldo || 0)}`) : ''}
+      ${srv.prazo ? item('Prazo de entrega', fd(srv.prazo)) : ''}
+      ${cli?.wpp ? item('WhatsApp do cliente', htmlSafe(cli.wpp)) : ''}
+      ${srv.desc_feito ? item('O que foi feito', htmlSafe(srv.desc_feito), true, true) : ''}
+    </div>
+    <div class="agenda-detail-actions">
+      ${acaoPrincipal}
+      <div class="agenda-detail-actions-row">
+        <button class="btn btn-wpp" onclick="fecha('m-agenda-srv');abrirWpp(${i})">Avisar no WhatsApp</button>
+        ${comoChegar || '<button class="btn btn-gho" onclick="fecha(\'m-agenda-srv\')">Voltar à agenda</button>'}
+      </div>
+      <button class="btn btn-gho" onclick="fecha('m-agenda-srv');ir('servicos')">Ver todos os serviços</button>
+    </div>`;
+  abre('m-agenda-srv');
 }
 
 function renderAgendaDashboard(){
   const cal = document.getElementById('agenda-calendario');
   const mesLabel = document.getElementById('agenda-mes-label');
   const diaLabel = document.getElementById('agenda-dia-label');
+  const diaResumo = document.getElementById('agenda-dia-resumo');
   const diaLista = document.getElementById('agenda-dia-lista');
   if(!cal || !mesLabel || !diaLabel || !diaLista) return;
 
@@ -3141,23 +3255,46 @@ function renderAgendaDashboard(){
     const chave = chaveDataAgenda(ano, mes, dia);
     const itens = porDia[chave] || [];
     const pontos = itens.slice(0,3).map(srv => `<span class="agenda-dot ${classeAgendaServico(srv)}"></span>`).join('') + (itens.length > 3 ? `<span class="agenda-dot-more">+${itens.length - 3}</span>` : '');
-    html += `<button type="button" class="agenda-day ${chave === hj() ? 'today' : ''} ${chave === agendaDiaSelecionado ? 'selected' : ''}" onclick="selecionarDiaAgenda('${chave}')" aria-label="${dia} de ${mes + 1}, ${itens.length} serviços">
+    html += `<button type="button" class="agenda-day ${chave === hj() ? 'today' : ''} ${chave === agendaDiaSelecionado ? 'selected' : ''}" onclick="selecionarDiaAgenda('${chave}')" aria-pressed="${chave === agendaDiaSelecionado}" aria-label="Ver os ${itens.length} serviços de ${dia} de ${mes + 1}">
       <span class="agenda-day-number">${dia}</span><span class="agenda-dots">${pontos}</span>
     </button>`;
   }
   cal.innerHTML = html;
 
   diaLabel.textContent = dataAgendaLegivel(agendaDiaSelecionado);
-  const itensDia = [...(porDia[agendaDiaSelecionado] || [])].sort((a,b) => (a.hr || '').localeCompare(b.hr || ''));
+  // Somente os serviços do dia clicado, do primeiro horário para o último.
+  const itensDia = ordenarServicosAgenda(porDia[agendaDiaSelecionado] || []);
+  const comHorario = itensDia.map(horarioAgenda).filter(Boolean);
+  if(diaResumo){
+    diaResumo.innerHTML = itensDia.length
+      ? `<strong>${itensDia.length} ${itensDia.length === 1 ? 'serviço' : 'serviços'} neste dia</strong>${comHorario.length ? ` · começa às ${comHorario[0]}${comHorario.length > 1 ? ' · último às ' + comHorario[comHorario.length - 1] : ''}` : ' · sem horário definido'}<br>Toque num serviço para ver endereço e detalhes.`
+      : 'Nenhum serviço marcado para este dia.';
+  }
+  const agora = new Date();
+  const horaAgora = `${String(agora.getHours()).padStart(2,'0')}:${String(agora.getMinutes()).padStart(2,'0')}`;
+  const idxProximo = agendaDiaSelecionado === hj()
+    ? itensDia.findIndex(srv => srv.sts_srv === 'Em andamento' || ((srv.sts_srv || 'Agendado') === 'Agendado' && (!horarioAgenda(srv) || horarioAgenda(srv) >= horaAgora)))
+    : -1;
   diaLista.innerHTML = itensDia.length
-    ? itensDia.map(srv => {
-        return `<button type="button" class="agenda-service" onclick="ir('servicos')">
-          <span class="agenda-service-time">${srv.hr || '--:--'}</span>
-          <span style="min-width:0;flex:1"><span class="agenda-service-name">${srv.cli || 'Cliente não informado'}</span><span class="agenda-service-type">${srv.tipo || 'Serviço'} · ${srv.sts_srv || 'Agendado'}</span></span>
-          ${bdg(srv.sts_srv || 'Agendado')}
+    ? itensDia.map((srv, pos) => {
+        const i = D.servicos.indexOf(srv);
+        const ordem = pos + 1;
+        const hr = horarioAgenda(srv);
+        const status = srv.sts_srv || 'Agendado';
+        const cli = (D.clientes || []).find(c => String(c.nm || '').trim().toLowerCase() === String(srv.cli || '').trim().toLowerCase());
+        const endereco = srv.end || cli?.end || '';
+        const classe = status === 'Em andamento' ? 'andamento' : status === 'Realizado' ? 'done' : status === 'Cancelado' ? 'cancelled' : '';
+        return `<button type="button" class="agenda-service ${classe}${pos === idxProximo ? ' next' : ''}" onclick="abrirDetalheAgendaSrv(${i}, ${ordem})" aria-label="Abrir o ${ordem}º serviço do dia, ${htmlSafe(srv.cli || 'cliente não informado')}${hr ? ', às ' + hr : ''}">
+          <span class="agenda-service-order"><span class="agenda-order-badge">${ordem}º</span><span class="agenda-service-time">${hr || 'sem hora'}</span></span>
+          <span class="agenda-service-main">
+            <span class="agenda-service-top"><span class="agenda-service-name">${htmlSafe(srv.cli || 'Cliente não informado')}</span>${pos === idxProximo ? `<span class="agenda-next-chip">${status === 'Em andamento' ? 'Agora' : 'Próximo'}</span>` : ''}${bdg(status)}</span>
+            <span class="agenda-service-type">${htmlSafe(srv.tipo || 'Serviço não descrito')}</span>
+            <span class="agenda-service-address">${iconSvg('home')}<span>${endereco ? htmlSafe(endereco) : 'Endereço não informado'}</span></span>
+          </span>
+          <span class="agenda-service-chevron" aria-hidden="true">›</span>
         </button>`;
       }).join('')
-    : '<div class="agenda-empty">Nenhum serviço para este dia.<br>Escolha outra data ou agende um novo atendimento.</div>';
+    : '<div class="agenda-empty"><strong>Dia livre por aqui</strong><span>Nenhum serviço para este dia.<br>Escolha outra data ou agende um novo atendimento.</span></div>';
 }
 
 function rDash(){
@@ -3266,10 +3403,10 @@ function rDashLegado(){
   const agHj = D.servicos.filter(s=>s.dt===hoje);
   const dhEl = document.getElementById('dash-hoje');
   dhEl.innerHTML = agHj.length
-    ? [...agHj].sort((a,b)=>(a.hr||'').localeCompare(b.hr||'')).map(s=>`
-        <div class="ag-row" onclick="ir('servicos')">
-          <div class="ag-time">${s.hr||'--:--'}</div>
-          <div style="flex:1"><div class="ag-name">${s.cli||'—'}</div><div class="ag-srv">${s.tipo||'—'}${s.end?' · '+s.end:''}</div></div>
+    ? ordenarServicosAgenda(agHj).map((s,pos)=>`
+        <div class="ag-row" onclick="abrirDetalheAgendaSrv(${D.servicos.indexOf(s)}, ${pos + 1})">
+          <div class="ag-time">${pos + 1}º · ${horarioAgenda(s)||'--:--'}</div>
+          <div style="flex:1"><div class="ag-name">${htmlSafe(s.cli||'—')}</div><div class="ag-srv">${htmlSafe(s.tipo||'—')}${s.end?' · '+htmlSafe(s.end):''}</div></div>
           <div style="text-align:right">
             <div style="font-family:'Fraunces',serif;font-weight:700;font-size:.87rem;color:var(--grn)">${R$(s.val)}</div>
             <div style="margin-top:3px">${bdg(s.sts_srv)}</div>
