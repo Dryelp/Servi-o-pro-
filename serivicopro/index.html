@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#ea580c">
+<meta name="theme-color" content="#0d1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -36,7 +36,10 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 /* SIDEBAR */
 .sidebar{width:252px;background:var(--brn);position:fixed;top:0;left:0;bottom:0;z-index:200;display:flex;flex-direction:column;overflow:hidden}
 .logo{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:11px;flex-shrink:0}
-.logo-ico{width:40px;height:40px;background:var(--org);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.2);color:#fff}
+.logo-ico{width:42px;height:42px;background:#0d1220;border:1px solid #24344a;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.logo-ico svg{width:34px;height:34px;display:block}
+.login-logo{width:64px;height:64px;border-radius:16px;background:#0d1220;border:1px solid #24344a;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(13,18,32,.28)}
+.login-logo svg{width:52px;height:52px;display:block}
 .ico{width:1em;height:1em;display:inline-block;vertical-align:-.15em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ico-box{width:34px;height:34px;border-radius:10px;background:var(--org-bg);color:var(--org);display:flex;align-items:center;justify-content:center;flex:none}
 .ico-box .ico{width:18px;height:18px}
@@ -510,7 +513,7 @@ div:empty[style*="font-size:3rem"]{display:none!important}
 <!-- LOGIN -->
 <div class="welcome-overlay" id="tela-login" style="display:none">
   <div class="welcome-box" style="max-width:420px">
-    <div class="welcome-ico" id="login-ico"><span style="display:inline-flex;width:54px;height:54px;border-radius:14px;background:var(--org);color:#fff;align-items:center;justify-content:center;font-size:1rem;font-weight:800">AP</span></div>
+    <div class="welcome-ico" id="login-ico"><span class="login-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 50 L28 14 L44 50" fill="none" stroke="#f1f5f9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.5 38 H35.5" fill="none" stroke="#ff6b1a" stroke-width="6" stroke-linecap="round"/><path d="M31 14 H41 a10.5 10.5 0 0 1 0 21 H33" fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
     <div class="welcome-title">AutônomoPro</div>
     <div class="welcome-sub" id="login-sub">Entre na sua conta para continuar</div>
 
@@ -721,7 +724,7 @@ div:empty[style*="font-size:3rem"]{display:none!important}
 <!-- SIDEBAR -->
 <aside class="sidebar">
   <div class="logo">
-    <div class="logo-ico" data-ico="zap"></div>
+    <div class="logo-ico" role="img" aria-label="AutônomoPro"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 50 L28 14 L44 50" fill="none" stroke="#f1f5f9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.5 38 H35.5" fill="none" stroke="#ff6b1a" stroke-width="6" stroke-linecap="round"/><path d="M31 14 H41 a10.5 10.5 0 0 1 0 21 H33" fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div><div class="logo-name" id="logo-nome">AutônomoPro</div><div class="logo-sub" id="sb-tipo">Gestão de Serviços</div></div>
   </div>
   <nav class="nav">
@@ -1848,9 +1851,7 @@ function aplicarSegmento(seg){
   if(!seg) seg = SEGMENTOS.geral;
   const key = Object.keys(SEGMENTOS).find(k=>SEGMENTOS[k]===seg) || 'geral';
 
-  // Ícone universal no logo
-  const logoIco = document.querySelector('.logo-ico');
-  if(logoIco) logoIco.setAttribute('data-ico','zap');
+  // Logo AP ligado é fixo, independente do segmento
   const welcomeIco = document.getElementById('welcome-ico');
   if(welcomeIco) welcomeIco.innerHTML = iconSvg('zap');
 
