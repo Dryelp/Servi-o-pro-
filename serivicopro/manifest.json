@@ -6,8 +6,8 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#1a0f0a",
-  "theme_color": "#ea580c",
+  "background_color": "#080b12",
+  "theme_color": "#080b12",
   "orientation": "portrait-primary",
   "categories": ["business", "productivity", "finance"],
   "icons": [
