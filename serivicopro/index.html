@@ -1925,26 +1925,6 @@ input:checked+.slider:before{transform:translateX(21px)}
   </div>
 </div>
 
-<!-- Cobrança atrasada com Pix pronto: chave digitada na hora, nunca salva no banco -->
-<div class="overlay" id="m-cobranca-pix">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cobranca-pix-titulo">
-    <div class="mt"><span id="cobranca-pix-titulo">Cobrar com Pix pronto</span> <button class="xbtn" onclick="fecharCobrancaPix()" aria-label="Fechar cobrança">✕</button></div>
-    <input type="hidden" id="cobranca-pix-idx">
-    <p id="cobranca-pix-resumo" style="font-size:.9rem;color:var(--mut);margin-bottom:12px;overflow-wrap:anywhere"></p>
-    <div class="fg"><label class="fl" for="cobranca-pix-chave">Sua chave Pix</label>
-      <input class="fi" id="cobranca-pix-chave" placeholder="Digite ou cole sua chave Pix" autocomplete="off" oninput="atualizarMsgCobrancaPix()">
-      <div style="font-size:.75rem;color:var(--mut);margin-top:5px">A chave entra só nesta mensagem. Ela não é salva no banco.</div>
-    </div>
-    <div class="fg"><label class="fl" for="cobranca-pix-msg">Mensagem que o cliente vai receber</label>
-      <textarea class="fi" id="cobranca-pix-msg" rows="7" style="resize:vertical"></textarea>
-    </div>
-    <div class="mf">
-      <button class="btn btn-gho" onclick="fecharCobrancaPix()">Cancelar</button>
-      <button class="btn btn-wpp" style="flex:1;justify-content:center" onclick="enviarCobrancaPix()">Enviar no WhatsApp</button>
-    </div>
-  </div>
-</div>
-
 <!-- WhatsApp mensagens -->
 <div class="overlay" id="m-wpp">
   <div class="modal">
@@ -3836,8 +3816,8 @@ function missoesDinheiro(){
     const {s,i}=atrasados[0]; const dias=diasEntre(s.dt,hoje);
     missoes.push({key:'missao-cobrar-'+i+'-'+hoje,valor:+s.val||0,
       title:'Cobrar '+(s.cli||'cliente'),
-      msg:'Atrasado há '+dias+(dias===1?' dia':' dias')+' · '+(s.tipo||'serviço')+' · Pix pronto no WhatsApp.',
-      btn:'Cobrar no WhatsApp',action:'abrirCobrancaPix('+i+')'});
+      msg:'Atrasado há '+dias+(dias===1?' dia':' dias')+' · '+(s.tipo||'serviço')+' · cobrança pronta no WhatsApp.',
+      btn:'Cobrar no WhatsApp',action:'cobrarAtrasadoWhats('+i+')'});
   }
   const orcAprov=D.orcamentos.map((o,i)=>({o,i})).filter(x=>x.o.public_response==='approved'&&x.o.sts==='Aprovado');
   if(orcAprov.length){
@@ -3869,41 +3849,15 @@ function missoesDinheiro(){
   }
   return missoes.slice(0,3);
 }
-function abrirCobrancaPix(i){
+function cobrarAtrasadoWhats(i){
   const s=D.servicos[i]; if(!s) return;
-  document.getElementById('cobranca-pix-idx').value=i;
-  document.getElementById('cobranca-pix-chave').value='';
-  document.getElementById('cobranca-pix-resumo').textContent=
-    (s.cli||'Cliente')+' · '+(s.tipo||'serviço')+' · '+R$(s.val)+' · realizado em '+fd(s.dt);
-  atualizarMsgCobrancaPix();
-  abre('m-cobranca-pix');
-}
-function atualizarMsgCobrancaPix(){
-  const i=+document.getElementById('cobranca-pix-idx').value;
-  const s=D.servicos[i]; if(!s) return;
-  const chave=document.getElementById('cobranca-pix-chave').value.trim();
   const primeiro=String(s.cli||'').trim().split(' ')[0];
   const assinatura=(D.perfil.nome||'').trim();
-  document.getElementById('cobranca-pix-msg').value=
-    'Oi'+(primeiro?' '+primeiro:'')+', tudo bem? Passando pra lembrar do serviço '+(s.tipo||'')+
+  const msg='Oi'+(primeiro?' '+primeiro:'')+', tudo bem? Passando pra lembrar do serviço '+(s.tipo||'')+
     ', '+R$(s.val)+', realizado em '+fd(s.dt)+'.\n\n'+
-    'Segue minha chave Pix pra facilitar: '+(chave||'[sua chave Pix]')+'\n\n'+
+    'Segue minha chave Pix pra facilitar: [sua chave Pix]\n\n'+
     'Qualquer dúvida me chama. Obrigado!'+(assinatura?'\n'+assinatura:'');
-}
-function fecharCobrancaPix(){
-  document.getElementById('cobranca-pix-chave').value='';
-  document.getElementById('cobranca-pix-msg').value='';
-  fecha('m-cobranca-pix');
-}
-function enviarCobrancaPix(){
-  const i=+document.getElementById('cobranca-pix-idx').value;
-  const s=D.servicos[i]; if(!s) return;
-  const chave=document.getElementById('cobranca-pix-chave').value.trim();
-  if(!chave){ toast('Digite ou cole sua chave Pix antes de enviar'); document.getElementById('cobranca-pix-chave').focus(); return; }
-  const msg=document.getElementById('cobranca-pix-msg').value.trim();
-  if(!msg){ toast('Confira a mensagem antes de enviar'); return; }
-  abrirWhatsCliente(s.cli,msg); // envio sempre manual, confirmado pelo autonomo no WhatsApp
-  fecharCobrancaPix();
+  abrirWhatsCliente(s.cli,msg); // abre direto no WhatsApp; ele completa a chave na propria mensagem
 }
 function confirmarServicoAmanha(i){
   const s=D.servicos[i]; if(!s) return;
