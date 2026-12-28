@@ -797,8 +797,12 @@ input:checked+.slider:before{transform:translateX(21px)}
 .dinheiro-num strong{display:block;font-size:1.05rem;margin-top:3px;overflow-wrap:anywhere}
 .dinheiro-num.atrasado strong{color:var(--red)}
 .dinheiro-num.amanha strong{color:var(--grn)}
-.dinheiro-rodape{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:.88rem;color:var(--mut)}
+.dinheiro-rodape{display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin-top:14px;font-size:.88rem;color:var(--mut);line-height:1.45}
+.dinheiro-rodape>span{min-width:0;flex:1 1 180px;overflow-wrap:anywhere}
+.dinheiro-rodape>span:last-child{flex:0 1 auto;text-align:right}
 .dinheiro-rodape strong{color:#f59e0b}
+.dinheiro-top>div{min-width:0}
+.dinheiro-meta{overflow-wrap:anywhere}
 .assistente-valor{flex:none;font-family:var(--mono);font-weight:800;color:var(--grn);text-align:right;overflow-wrap:anywhere;max-width:38%}
 .assistente-titulo{overflow-wrap:anywhere}
 @media(max-width:560px){.dinheiro-grid{grid-template-columns:1fr 1fr 1fr;gap:7px}.dinheiro-num{padding:9px}.dinheiro-num strong{font-size:.92rem}.dinheiro-valor{font-size:1.65rem}}
