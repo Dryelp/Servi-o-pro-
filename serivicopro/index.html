@@ -160,6 +160,20 @@ tbody td{padding:9px 14px;vertical-align:middle}
 .fi:focus,.fs:focus{border-color:var(--org);box-shadow:0 0 0 3px rgba(234,88,12,.12);outline:none}
 .fi::placeholder{color:var(--mut)}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* Lista de clientes propria (substitui datalist nativo) */
+.cli-pick{position:relative}
+.cli-pick-lista{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--sur);border:1.5px solid var(--bor);border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.35);max-height:264px;overflow-y:auto;padding:6px}
+.cli-pick-lista.open{display:block}
+.cli-pick-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:transparent;cursor:pointer;text-align:left;font-family:'Plus Jakarta Sans',sans-serif;color:var(--txt);min-width:0}
+.cli-pick-item:hover,.cli-pick-item:active{background:var(--org-bg)}
+.cli-pick-ava{flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:var(--org);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.cli-pick-info{min-width:0;flex:1}
+.cli-pick-nome{display:block;font-weight:700;font-size:.88rem;line-height:1.3;overflow-wrap:anywhere}
+.cli-pick-tel{display:block;font-size:.76rem;color:var(--mut);margin-top:1px;overflow-wrap:anywhere}
+.cli-pick-vazio{padding:12px 10px;font-size:.84rem;color:var(--mut);text-align:center}
+.cli-pick-novo{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;border-top:1px solid var(--bor);border-radius:0 0 9px 9px;background:transparent;cursor:pointer;text-align:left;font-family:'Plus Jakarta Sans',sans-serif;color:var(--org);font-weight:800;font-size:.88rem}
+.cli-pick-novo:hover,.cli-pick-novo:active{background:var(--org-bg)}
+
 .mf{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 
 /* SERVIÇO CARD */
@@ -1712,7 +1726,7 @@ input:checked+.slider:before{transform:translateX(21px)}
       <div class="fg"><label class="fl">Data</label><input class="fi" type="date" id="s-dt"></div>
       <div class="fg"><label class="fl">Horário</label><input class="fi" type="time" id="s-hr"></div>
     </div>
-    <div class="fg"><label class="fl">Cliente</label><input class="fi" id="s-cli" placeholder="Nome do cliente" list="dl-s" oninput="autoPreencherCliente()"><datalist id="dl-s"></datalist></div>
+    <div class="fg"><label class="fl">Cliente</label><div class="cli-pick"><input class="fi" id="s-cli" placeholder="Nome do cliente" autocomplete="off" onfocus="abrirListaClientes('s-cli')" oninput="abrirListaClientes('s-cli');autoPreencherCliente()" onkeydown="if(event.key==='Escape')fecharListasClientes()"><div class="cli-pick-lista" id="lista-s-cli"></div></div></div>
     <div class="fg"><label class="fl">Tipo de serviço</label><input class="fi" id="s-tipo" placeholder="Ex: Tipo de serviço..." id-placeholder="s-tipo" list="dl-tipo"><datalist id="dl-tipo"></datalist></div>
     <div class="fg"><label class="fl">Endereço</label><input class="fi" id="s-end" placeholder="Rua, número, bairro..."></div>
     <div class="fg"><label class="fl">Valor combinado (R$) <span style="color:var(--mut);font-weight:400;text-transform:none;letter-spacing:0">— opcional, pode preencher depois</span></label><input class="fi" type="number" id="s-val" placeholder="Deixe em branco se não souber ainda" min="0" step="0.01"></div>
@@ -2028,7 +2042,7 @@ input:checked+.slider:before{transform:translateX(21px)}
     <div class="mt" id="m-orc-titulo"> Novo Orçamento <button class="xbtn" onclick="fecha('m-orc')">✕</button></div>
     <input type="hidden" id="orc-edit-idx" value="-1">
     <div class="frow">
-      <div class="fg"><label class="fl">Cliente</label><input class="fi" id="o-cli" placeholder="Nome do cliente" list="dl-o"><datalist id="dl-o"></datalist></div>
+      <div class="fg"><label class="fl">Cliente</label><div class="cli-pick"><input class="fi" id="o-cli" placeholder="Nome do cliente" autocomplete="off" onfocus="abrirListaClientes('o-cli')" oninput="abrirListaClientes('o-cli')" onkeydown="if(event.key==='Escape')fecharListasClientes()"><div class="cli-pick-lista" id="lista-o-cli"></div></div></div>
       <div class="fg"><label class="fl">Data</label><input class="fi" type="date" id="o-dt"></div>
     </div>
     <div class="fg"><label class="fl">Descrição do serviço</label><input class="fi" id="o-desc" placeholder="Descreva o serviço a ser orçado..."></div>
@@ -3310,7 +3324,7 @@ function abre(id){
     else { renderOrcItens(); }
   }
 }
-function fecha(id){ document.getElementById(id).classList.remove('open'); }
+function fecha(id){ fecharListasClientes(); document.getElementById(id).classList.remove('open'); }
 
 document.querySelectorAll('.overlay').forEach(o =>
   o.addEventListener('click', e => { if(e.target === o) o.classList.remove('open'); })
@@ -3341,8 +3355,8 @@ function bdg(s){
 function clr(...ids){ ids.forEach(id =>{ const e=document.getElementById(id); if(e) e.value=''; }); }
 function nomeMes(ym){ const [y,m]=ym.split('-'); return new Date(+y,+m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}); }
 function updDL(){
-  const o = D.clientes.map(c => `<option value="${c.nm}">`).join('');
-  ['dl-s','dl-o'].forEach(id =>{ const el=document.getElementById(id); if(el) el.innerHTML=o; });
+  // Lista de clientes agora e painel proprio (abrirListaClientes); sem datalist nativo.
+  fecharListasClientes();
 }
 
 // ══════════════════════════════════════════
@@ -4494,6 +4508,81 @@ function autoPreencherCliente(){
   if(end && !end.value && cli.end) end.value = cli.end;
 }
 
+
+// ══════════════════════════════════════════
+// LISTA DE CLIENTES PROPRIA (sem datalist nativo)
+// ══════════════════════════════════════════
+let cliPickRetorno = null; // campo (s-cli/o-cli) que pediu "+ Novo cliente"
+function normalizarBusca(v){
+  return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+}
+function filtrarClientesPick(termo){
+  const t = normalizarBusca(termo);
+  const digitos = String(termo||'').replace(/\D/g,'');
+  return (D.clientes||[])
+    .map((c,i)=>({c,i}))
+    .filter(({c})=>!t || normalizarBusca(c.nm).includes(t) || (digitos && String(c.wpp||'').replace(/\D/g,'').includes(digitos)))
+    .sort((a,b)=>String(a.c.nm||'').localeCompare(String(b.c.nm||''),'pt-BR'));
+}
+function iniciaisCliente(nome){
+  const partes = String(nome||'').trim().split(/\s+/).filter(Boolean);
+  if(!partes.length) return '?';
+  const primeira = partes[0][0]||'';
+  const ultima = partes.length>1 ? (partes[partes.length-1][0]||'') : '';
+  return (primeira+ultima).toUpperCase();
+}
+function fecharListasClientes(){
+  document.querySelectorAll('.cli-pick-lista.open').forEach(el=>el.classList.remove('open'));
+}
+function abrirListaClientes(inputId){
+  const input = document.getElementById(inputId);
+  const lista = document.getElementById('lista-'+inputId);
+  if(!input || !lista) return;
+  fecharListasClientes();
+  const achados = filtrarClientesPick(input.value);
+  const LIMITE = 80;
+  const visiveis = achados.slice(0, LIMITE);
+  let html = '';
+  if(!visiveis.length){
+    html += `<div class="cli-pick-vazio">${(D.clientes||[]).length ? 'Nenhum cliente encontrado nessa busca' : 'Nenhum cliente cadastrado ainda'}</div>`;
+  } else {
+    html += visiveis.map(({c,i})=>`
+      <button type="button" class="cli-pick-item" onmousedown="event.preventDefault()" onclick="selecionarClientePick('${inputId}',${i})">
+        <span class="cli-pick-ava">${htmlSafe(iniciaisCliente(c.nm))}</span>
+        <span class="cli-pick-info">
+          <span class="cli-pick-nome">${htmlSafe(c.nm||'')}</span>
+          ${c.wpp ? `<span class="cli-pick-tel">${htmlSafe(c.wpp)}</span>` : ''}
+        </span>
+      </button>`).join('');
+    if(achados.length > LIMITE){
+      html += `<div class="cli-pick-vazio">Mostrando ${LIMITE} de ${achados.length} — digite pra filtrar</div>`;
+    }
+  }
+  html += `<button type="button" class="cli-pick-novo" onmousedown="event.preventDefault()" onclick="novoClientePick('${inputId}')">+ Novo cliente</button>`;
+  lista.innerHTML = html;
+  lista.classList.add('open');
+}
+function selecionarClientePick(inputId, i){
+  const c = (D.clientes||[])[i];
+  const input = document.getElementById(inputId);
+  if(!c || !input) return;
+  input.value = c.nm || '';
+  fecharListasClientes();
+  if(inputId === 's-cli') autoPreencherCliente();
+  input.focus();
+}
+function novoClientePick(inputId){
+  const input = document.getElementById(inputId);
+  cliPickRetorno = inputId;
+  fecharListasClientes();
+  const nome = document.getElementById('c-nm');
+  if(nome && input) nome.value = input.value.trim();
+  abre('m-cli');
+}
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.cli-pick')) fecharListasClientes();
+});
+
 function abreSrv(){
   // Resetar botão antes de abrir
   const btn = document.querySelector('#m-srv .btn-org');
@@ -5504,6 +5593,11 @@ async function salvarCli(){
   D.clientes.push(o);
   if(btnCli){ btnCli.disabled=false; btnCli.textContent=' Salvar'; }
   fecha('m-cli'); render();
+  if(cliPickRetorno){
+    const campo = document.getElementById(cliPickRetorno);
+    if(campo){ campo.value = o.nm; if(cliPickRetorno==='s-cli') autoPreencherCliente(); campo.focus(); }
+    cliPickRetorno = null;
+  }
   toast(' Cliente cadastrado!');
   clr('c-nm','c-wpp','c-srv','c-end');
 }
