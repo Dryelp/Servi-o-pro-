@@ -781,6 +781,32 @@ input:checked+.slider:before{transform:translateX(21px)}
 .assistente-msg{font-size:.88rem;color:var(--mut);line-height:1.45;margin-top:3px}
 .assistente-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 
+
+/* Tela inicial viciante em dinheiro: placar, missoes com valor, nivel e sequencia */
+.dash-dinheiro{border-radius:18px;padding:16px;margin-bottom:14px;overflow:hidden}
+.dinheiro-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.dinheiro-kicker{font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.12em;color:var(--org2);text-transform:uppercase}
+.dinheiro-valor{font-size:2rem;font-weight:800;color:var(--grn);line-height:1.15;overflow-wrap:anywhere}
+.dinheiro-meta{font-size:.9rem;color:var(--mut);margin-top:2px}
+.dinheiro-pct{font-family:var(--mono);font-size:1.3rem;font-weight:800;color:var(--org)}
+.dinheiro-bar{height:12px;border-radius:99px;background:var(--sur2);border:1px solid var(--bor);overflow:hidden;margin-top:12px}
+.dinheiro-bar>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--org),#f59e0b);transition:width .5s}
+.dinheiro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.dinheiro-num{border:1px solid var(--bor);border-radius:14px;padding:10px 12px;min-width:0}
+.dinheiro-num small{display:block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.dinheiro-num strong{display:block;font-size:1.05rem;margin-top:3px;overflow-wrap:anywhere}
+.dinheiro-num.atrasado strong{color:var(--red)}
+.dinheiro-num.amanha strong{color:var(--grn)}
+.dinheiro-rodape{display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin-top:14px;font-size:.88rem;color:var(--mut);line-height:1.45}
+.dinheiro-rodape>span{min-width:0;flex:1 1 180px;overflow-wrap:anywhere}
+.dinheiro-rodape>span:last-child{flex:0 1 auto;text-align:right}
+.dinheiro-rodape strong{color:#f59e0b}
+.dinheiro-top>div{min-width:0}
+.dinheiro-meta{overflow-wrap:anywhere}
+.assistente-valor{flex:none;font-family:var(--mono);font-weight:800;color:var(--grn);text-align:right;overflow-wrap:anywhere;max-width:38%}
+.assistente-titulo{overflow-wrap:anywhere}
+@media(max-width:560px){.dinheiro-grid{grid-template-columns:1fr 1fr 1fr;gap:7px}.dinheiro-num{padding:9px}.dinheiro-num strong{font-size:.92rem}.dinheiro-valor{font-size:1.65rem}}
+
 /* Agenda: dia abre em modal, sem painel repetido abaixo do calendário */
 .agenda-day-panel{display:none!important}
 .agenda-workspace{grid-template-columns:1fr!important}
@@ -1060,6 +1086,8 @@ input:checked+.slider:before{transform:translateX(21px)}
     </div>
 
     <section class="dash-hoje" id="dash-hoje" aria-label="Resumo de hoje"></section>
+
+    <section class="panel dash-dinheiro" id="dash-dinheiro" aria-label="Placar de dinheiro do mês"></section>
 
     <section class="panel dash-assistente" id="dash-assistente" aria-label="Assistente do dia"></section>
     <div class="agenda-workspace">
@@ -1874,6 +1902,26 @@ input:checked+.slider:before{transform:translateX(21px)}
     <!-- Rodapé -->
     <div class="mf" style="margin-top:14px;border-top:1px solid var(--bor);padding-top:14px">
       <button class="btn btn-gho" style="flex:1;justify-content:center" onclick="fecha('m-areceber');ir('recebimentos')">Ver todos os recebimentos</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cobrança atrasada com Pix pronto: chave digitada na hora, nunca salva no banco -->
+<div class="overlay" id="m-cobranca-pix">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cobranca-pix-titulo">
+    <div class="mt"><span id="cobranca-pix-titulo">Cobrar com Pix pronto</span> <button class="xbtn" onclick="fecharCobrancaPix()" aria-label="Fechar cobrança">✕</button></div>
+    <input type="hidden" id="cobranca-pix-idx">
+    <p id="cobranca-pix-resumo" style="font-size:.9rem;color:var(--mut);margin-bottom:12px;overflow-wrap:anywhere"></p>
+    <div class="fg"><label class="fl" for="cobranca-pix-chave">Sua chave Pix</label>
+      <input class="fi" id="cobranca-pix-chave" placeholder="Digite ou cole sua chave Pix" autocomplete="off" oninput="atualizarMsgCobrancaPix()">
+      <div style="font-size:.75rem;color:var(--mut);margin-top:5px">A chave entra só nesta mensagem. Ela não é salva no banco.</div>
+    </div>
+    <div class="fg"><label class="fl" for="cobranca-pix-msg">Mensagem que o cliente vai receber</label>
+      <textarea class="fi" id="cobranca-pix-msg" rows="7" style="resize:vertical"></textarea>
+    </div>
+    <div class="mf">
+      <button class="btn btn-gho" onclick="fecharCobrancaPix()">Cancelar</button>
+      <button class="btn btn-wpp" style="flex:1;justify-content:center" onclick="enviarCobrancaPix()">Enviar no WhatsApp</button>
     </div>
   </div>
 </div>
@@ -3690,32 +3738,196 @@ function adiarAssistente(chave){
   }catch(e){}
   renderAssistente();
 }
+function dataMaisDias(iso,dias){
+  const d=dataLocal(iso); if(!d) return iso;
+  d.setDate(d.getDate()+dias);
+  const off=d.getTimezoneOffset();
+  return new Date(d.getTime()-off*60000).toISOString().split('T')[0];
+}
+function clientePorNome(nome){
+  return (D.clientes||[]).find(c=>String(c.nm||'').trim().toLowerCase()===String(nome||'').trim().toLowerCase())||null;
+}
+function telWhatsCliente(nome){
+  const cli=clientePorNome(nome);
+  const tel=String(cli?.wpp||'').replace(/\D/g,'');
+  return tel.length>=10?tel:'';
+}
+function abrirWhatsCliente(nome,msg){
+  const tel=telWhatsCliente(nome);
+  const url=tel?`https://wa.me/55${tel}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(url,'_blank','noopener');
+  toast(tel?'Abrindo WhatsApp...':'Sem WhatsApp cadastrado: escolha o contato no WhatsApp');
+}
+function sequenciaDiasUso(){
+  // Sequencia guardada so neste aparelho (localStorage), sem SQL novo.
+  const hoje=hj(); let dias=[];
+  try{ dias=JSON.parse(localStorage.getItem('sp_dias_uso')||'[]'); }catch(e){}
+  if(!Array.isArray(dias)) dias=[];
+  if(!dias.includes(hoje)){ dias.push(hoje); dias=dias.slice(-370); try{localStorage.setItem('sp_dias_uso',JSON.stringify(dias));}catch(e){} }
+  const set=new Set(dias); let seq=0; let cursor=hoje;
+  while(set.has(cursor)){ seq++; cursor=dataMaisDias(cursor,-1); }
+  return seq;
+}
+function nivelFaturamento(recebido){
+  const niveis=[{nome:'Bronze',min:0},{nome:'Prata',min:2500},{nome:'Ouro',min:5000},{nome:'Diamante',min:10000},{nome:'Lenda',min:20000}];
+  let atual=niveis[0], proximo=null;
+  niveis.forEach((n,i)=>{ if(recebido>=n.min){ atual=n; proximo=niveis[i+1]||null; } });
+  return {atual,proximo,falta:proximo?Math.max(0,proximo.min-recebido):0};
+}
+function renderPlacarDinheiro(){
+  const el=document.getElementById('dash-dinheiro'); if(!el) return;
+  const hoje=hj(); const mes=hoje.slice(0,7); const amanha=dataMaisDias(hoje,1);
+  const oculto=localStorage.getItem('sp_ocultar')==='1'; const mask='••••••';
+  const recebido=D.servicos.filter(x=>(x.dt||'').startsWith(mes)&&x.sts_srv==='Realizado'&&x.sts_pag==='Pago')
+    .reduce((a,b)=>a+(+b.val||0),0);
+  const pendentes=D.servicos.filter(x=>x.sts_srv==='Realizado'&&x.sts_pag==='Pendente');
+  const praReceber=pendentes.reduce((a,b)=>a+(+b.val||0),0);
+  const atrasado=pendentes.filter(x=>x.dt&&diasEntre(x.dt,hoje)>0).reduce((a,b)=>a+(+b.val||0),0);
+  const valorAmanha=D.servicos.filter(x=>x.dt===amanha&&x.sts_srv!=='Cancelado'&&x.sts_srv!=='Realizado')
+    .reduce((a,b)=>a+(+b.val||0),0);
+  const meta=+D.perfil.meta||0; // meta mensal que ja existe no banco (perfil.meta)
+  const pct=meta>0?Math.min(100,Math.round((recebido/meta)*100)):0;
+  const falta=Math.max(0,meta-recebido);
+  const nomeMes=new Intl.DateTimeFormat('pt-BR',{month:'long'}).format(new Date());
+  const nivel=nivelFaturamento(recebido); const seq=sequenciaDiasUso();
+  const v=x=>oculto?mask:R$(x);
+  el.innerHTML=
+    '<div class="dinheiro-top"><div><div class="dinheiro-kicker">'+htmlSafe(nomeMes)+' · entrou</div>'+
+    '<div class="dinheiro-valor">'+v(recebido)+'</div>'+
+    (meta>0
+      ? '<div class="dinheiro-meta">'+(falta>0?'Meta '+v(meta)+' · faltam '+v(falta):'Meta '+v(meta)+' batida. Bora passar dela!')+'</div>'
+      : '<div class="dinheiro-meta">Sem meta definida ainda. <button class="btn btn-gho btn-sm" onclick="ir(\'perfil\')">Definir meta</button></div>')+
+    '</div>'+(meta>0&&!oculto?'<div class="dinheiro-pct">'+pct+'%</div>':'')+'</div>'+
+    (meta>0?'<div class="dinheiro-bar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da meta do mês"><div style="width:'+pct+'%"></div></div>':'')+
+    '<div class="dinheiro-grid">'+
+      '<div class="dinheiro-num"><small>Pra receber</small><strong>'+v(praReceber)+'</strong></div>'+
+      '<div class="dinheiro-num atrasado"><small>Atrasado</small><strong>'+v(atrasado)+'</strong></div>'+
+      '<div class="dinheiro-num amanha"><small>Amanhã</small><strong>'+v(valorAmanha)+'</strong></div>'+
+    '</div>'+
+    '<div class="dinheiro-rodape"><span>Nível <strong>'+nivel.atual.nome+'</strong>'+
+      (nivel.proximo&&!oculto?' · faltam '+R$(nivel.falta)+' pra '+nivel.proximo.nome:'')+'</span>'+
+      '<span><strong>'+seq+(seq===1?' dia':' dias')+'</strong> seguidos no controle</span></div>';
+}
+function missoesDinheiro(){
+  const hoje=hj(); const amanha=dataMaisDias(hoje,1); const missoes=[];
+  const atrasados=D.servicos.map((s,i)=>({s,i}))
+    .filter(x=>x.s.sts_srv==='Realizado'&&x.s.sts_pag==='Pendente'&&x.s.dt&&diasEntre(x.s.dt,hoje)>0)
+    .sort((a,b)=>(a.s.dt||'').localeCompare(b.s.dt||''));
+  if(atrasados.length){
+    const {s,i}=atrasados[0]; const dias=diasEntre(s.dt,hoje);
+    missoes.push({key:'missao-cobrar-'+i+'-'+hoje,valor:+s.val||0,
+      title:'Cobrar '+(s.cli||'cliente'),
+      msg:'Atrasado há '+dias+(dias===1?' dia':' dias')+' · '+(s.tipo||'serviço')+' · Pix pronto no WhatsApp.',
+      btn:'Cobrar no WhatsApp',action:'abrirCobrancaPix('+i+')'});
+  }
+  const orcAprov=D.orcamentos.map((o,i)=>({o,i})).filter(x=>x.o.public_response==='approved'&&x.o.sts==='Aprovado');
+  if(orcAprov.length){
+    const {o}=orcAprov[0];
+    missoes.push({key:'missao-orc-aprov-'+hoje,valor:totalOrcamento(o),
+      title:'Orçamento aprovado por '+(o.cli||'cliente'),
+      msg:'Ele aprovou pelo link. Converta em serviço antes de esfriar.',
+      btn:'Ver orçamentos',action:"ir('orcamentos')"});
+  }
+  const deAmanha=D.servicos.map((s,i)=>({s,i}))
+    .filter(x=>x.s.dt===amanha&&x.s.sts_srv!=='Cancelado'&&x.s.sts_srv!=='Realizado')
+    .sort((a,b)=>(a.s.hr||'99:99').localeCompare(b.s.hr||'99:99'));
+  if(deAmanha.length){
+    const {s,i}=deAmanha[0];
+    missoes.push({key:'missao-confirmar-'+i+'-'+hoje,valor:+s.val||0,
+      title:'Confirmar amanhã'+(s.hr?' às '+s.hr:' (sem horário)'),
+      msg:(s.cli||'Cliente')+' · '+(s.tipo||'serviço')+'. Confirma no WhatsApp e garante o dia.',
+      btn:'Confirmar',action:'confirmarServicoAmanha('+i+')'});
+  }
+  const orcParados=D.orcamentos.map((o,i)=>({o,i}))
+    .filter(x=>['Pendente','Enviado'].includes(x.o.sts))
+    .sort((a,b)=>String(a.o.dt||a.o.created_at||'').localeCompare(String(b.o.dt||b.o.created_at||'')));
+  if(orcParados.length){
+    const {o,i}=orcParados[0];
+    missoes.push({key:'missao-orc-parado-'+i+'-'+hoje,valor:totalOrcamento(o),
+      title:'Orçamento sem resposta de '+(o.cli||'cliente'),
+      msg:'Um empurrão educado no WhatsApp pode fechar esse serviço.',
+      btn:'Cobrar resposta',action:'cobrarRespostaOrcamento('+i+')'});
+  }
+  return missoes.slice(0,3);
+}
+function abrirCobrancaPix(i){
+  const s=D.servicos[i]; if(!s) return;
+  document.getElementById('cobranca-pix-idx').value=i;
+  document.getElementById('cobranca-pix-chave').value='';
+  document.getElementById('cobranca-pix-resumo').textContent=
+    (s.cli||'Cliente')+' · '+(s.tipo||'serviço')+' · '+R$(s.val)+' · realizado em '+fd(s.dt);
+  atualizarMsgCobrancaPix();
+  abre('m-cobranca-pix');
+}
+function atualizarMsgCobrancaPix(){
+  const i=+document.getElementById('cobranca-pix-idx').value;
+  const s=D.servicos[i]; if(!s) return;
+  const chave=document.getElementById('cobranca-pix-chave').value.trim();
+  const primeiro=String(s.cli||'').trim().split(' ')[0];
+  const assinatura=(D.perfil.nome||'').trim();
+  document.getElementById('cobranca-pix-msg').value=
+    'Oi'+(primeiro?' '+primeiro:'')+', tudo bem? Passando pra lembrar do serviço '+(s.tipo||'')+
+    ', '+R$(s.val)+', realizado em '+fd(s.dt)+'.\n\n'+
+    'Segue minha chave Pix pra facilitar: '+(chave||'[sua chave Pix]')+'\n\n'+
+    'Qualquer dúvida me chama. Obrigado!'+(assinatura?'\n'+assinatura:'');
+}
+function fecharCobrancaPix(){
+  document.getElementById('cobranca-pix-chave').value='';
+  document.getElementById('cobranca-pix-msg').value='';
+  fecha('m-cobranca-pix');
+}
+function enviarCobrancaPix(){
+  const i=+document.getElementById('cobranca-pix-idx').value;
+  const s=D.servicos[i]; if(!s) return;
+  const chave=document.getElementById('cobranca-pix-chave').value.trim();
+  if(!chave){ toast('Digite ou cole sua chave Pix antes de enviar'); document.getElementById('cobranca-pix-chave').focus(); return; }
+  const msg=document.getElementById('cobranca-pix-msg').value.trim();
+  if(!msg){ toast('Confira a mensagem antes de enviar'); return; }
+  abrirWhatsCliente(s.cli,msg); // envio sempre manual, confirmado pelo autonomo no WhatsApp
+  fecharCobrancaPix();
+}
+function confirmarServicoAmanha(i){
+  const s=D.servicos[i]; if(!s) return;
+  const primeiro=String(s.cli||'').trim().split(' ')[0];
+  const assinatura=(D.perfil.nome||'').trim();
+  const msg='Oi'+(primeiro?' '+primeiro:'')+', tudo bem? Passando pra confirmar nosso serviço de amanhã'+
+    (s.hr?' às '+s.hr:'')+': '+(s.tipo||'serviço')+(s.end?' em '+s.end:'')+'.\n\n'+
+    'Está confirmado pra você? Qualquer imprevisto me avisa por aqui. Obrigado!'+(assinatura?'\n'+assinatura:'');
+  abrirWhatsCliente(s.cli,msg);
+}
+function cobrarRespostaOrcamento(i){
+  const o=D.orcamentos[i]; if(!o) return;
+  const primeiro=String(o.cli||'').trim().split(' ')[0];
+  const assinatura=(D.perfil.nome||'').trim();
+  const total=totalOrcamento(o);
+  const msg='Oi'+(primeiro?' '+primeiro:'')+', tudo bem? Passando pra saber se conseguiu ver o orçamento'+
+    (total?' de '+R$(total):'')+' que te enviei.\n\n'+
+    'Quer que eu já reserve um horário pra você? Qualquer dúvida me chama. Obrigado!'+(assinatura?'\n'+assinatura:'');
+  abrirWhatsCliente(o.cli,msg);
+}
 function renderAssistente(){
   const el=document.getElementById('dash-assistente');
-  if(!el || typeof calcularPrioridades!=='function') return;
+  if(!el) return;
   let adiados={};
   try{ adiados=JSON.parse(localStorage.getItem('sp_assistente_depois')||'{}'); }catch(e){}
-  const itens=calcularPrioridades().filter(i=>adiados[i.key]!==hj()&&i.tipo!=='sistema').slice(0,3);
+  const itens=missoesDinheiro().filter(i=>adiados[i.key]!==hj());
   const hora=new Date().getHours();
   const saudacao=hora<12?'Bom dia':hora<18?'Boa tarde':'Boa noite';
   const nome=(D.perfil.nome||'').split(' ')[0];
-  const hoje=hj();
-  const doDia=D.servicos.filter(x=>x.dt===hoje&&x.sts_srv!=='Cancelado');
-  const pendentes=D.servicos.filter(x=>x.sts_srv==='Realizado'&&x.sts_pag==='Pendente');
-  const totalPend=pendentes.reduce((a,b)=>a+(+b.val||0),0);
   const oculto=localStorage.getItem('sp_ocultar')==='1';
+  const totalMissoes=itens.reduce((a,b)=>a+(+b.valor||0),0);
   let brief=saudacao+(nome?', '+nome:'')+'. ';
-  brief+=doDia.length?('Hoje você tem '+doDia.length+(doDia.length===1?' serviço':' serviços')+'. '):'Hoje a agenda está livre. ';
-  if(pendentes.length&&!oculto) brief+='Tem '+R$(totalPend)+' pra receber. ';
-  brief+=itens.length?'Nesta ordem, resolve isso:':'Nada urgente por aqui. Aproveita pra prospectar.';
-  const rotulo={agenda:'Ver agenda',cobranca:'Cobrar agora',orcamento:'Ver orçamentos',sistema:'Ver serviços'};
-  el.innerHTML='<div class="assistente-kicker">Seu dia · assistente</div>'+
+  brief+=itens.length
+    ? 'Missões de dinheiro de hoje'+(totalMissoes&&!oculto?' valendo '+R$(totalMissoes):'')+'. Nesta ordem:'
+    : 'Nada urgente por aqui. Aproveita pra prospectar e encher a agenda.';
+  el.innerHTML='<div class="assistente-kicker">Seu dia · missões de dinheiro</div>'+
     '<div class="assistente-brief">'+htmlSafe(brief)+'</div>'+
     itens.map((item,idx)=>'<div class="assistente-acao"><div class="assistente-num">'+(idx+1)+'</div>'+
       '<div class="assistente-txt"><div class="assistente-titulo">'+htmlSafe(item.title)+'</div>'+
       '<div class="assistente-msg">'+htmlSafe(item.msg)+'</div>'+
-      '<div class="assistente-btns"><button class="btn btn-org btn-sm" onclick="'+item.action+'">'+(rotulo[item.tipo]||'Resolver')+'</button>'+
-      '<button class="btn btn-gho btn-sm" onclick="adiarAssistente(\''+item.key+'\')">Depois</button></div></div></div>').join('');
+      '<div class="assistente-btns"><button class="btn btn-org btn-sm" onclick="'+item.action+'">'+htmlSafe(item.btn)+'</button>'+
+      '<button class="btn btn-gho btn-sm" onclick="adiarAssistente(\''+item.key+'\')">Depois</button></div></div>'+
+      (item.valor&&!oculto?'<div class="assistente-valor">+ '+R$(item.valor)+'</div>':'')+'</div>').join('');
 }
 
 function rDash(){
@@ -3743,6 +3955,7 @@ function rDash(){
   const botaoOcultar = document.getElementById('btn-ocultar');
   if(botaoOcultar) botaoOcultar.innerHTML = oculto ? iconSvg('eye') + 'Mostrar' : iconSvg('eye-off') + 'Ocultar';
   renderHojeCard();
+  renderPlacarDinheiro();
   renderAssistente();
   const histEl=document.getElementById('dash-historico');
   if(histEl){
