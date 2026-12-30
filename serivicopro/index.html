@@ -1600,17 +1600,6 @@ html[data-tema="claro"] #tela-login .fi{background:rgba(140,180,255,.08);color:#
 
       <div class="module-card">
         <div class="module-info">
-          <div class="ico-box"><span data-ico="file-text"></span></div>
-          <div>
-            <div class="tl">Contrato digital</div>
-            <div class="ts">Gera contrato em PDF com dados do serviço</div>
-          </div>
-        </div>
-        <label class="switch"><input type="checkbox" id="mod-contrato" onchange="salvarModulo('contrato',this.checked)"><span class="slider"></span></label>
-      </div>
-
-      <div class="module-card">
-        <div class="module-info">
           <div class="ico-box"><span data-ico="star"></span></div>
           <div>
             <div class="tl">Avaliações de clientes</div>
@@ -1819,8 +1808,33 @@ html[data-tema="claro"] #tela-login .fi{background:rgba(140,180,255,.08);color:#
       <div><div class="pg-title">Ajudantes</div><div class="pg-sub">Controle comissões e pagamentos</div></div>
       <div class="tb-right"><button class="btn btn-org" onclick="abrirNovoAjudante()">+ Novo ajudante</button></div>
     </div>
+    <div id="ajudantes-resumo"></div>
     <div id="ajudantes-lista"></div>
   </div>
+
+  <!-- Modal Ajudante -->
+<div class="overlay" id="m-ajudante">
+  <div class="modal">
+    <div class="mt" id="m-ajudante-titulo"> Novo ajudante <button class="xbtn" onclick="fecha('m-ajudante')">✕</button></div>
+    <input type="hidden" id="aj-edit-idx" value="-1">
+    <div class="fg"><label class="fl">Nome do ajudante</label><input class="fi" id="aj-nome" placeholder="Ex: João, Pedro..."></div>
+    <div class="fg"><label class="fl">WhatsApp</label><input class="fi" id="aj-wpp" placeholder="Ex: 11 99999-9999" inputmode="tel"></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Forma de pagamento</label>
+        <select class="fs" id="aj-tipo" onchange="toggleTipoAjudante()">
+          <option value="diaria">Diária</option>
+          <option value="comissao">Comissão %</option>
+        </select>
+      </div>
+      <div class="fg" id="aj-valor-dia-box"><label class="fl">Valor da diária (R$)</label><input class="fi" type="number" id="aj-valor-dia" placeholder="0,00" min="0" step="0.01"></div>
+      <div class="fg" id="aj-comissao-box" style="display:none"><label class="fl">Comissão (%)</label><input class="fi" type="number" id="aj-comissao" placeholder="Ex: 20" min="0" max="100" step="0.1"></div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-org" style="flex:1;justify-content:center" onclick="salvarAjudante()"> Salvar ajudante</button>
+      <button class="btn btn-gho" onclick="fecha('m-ajudante')">Cancelar</button>
+    </div>
+  </div>
+</div>
 
 </main>
 </div>
@@ -1981,6 +1995,11 @@ html[data-tema="claro"] #tela-login .fi{background:rgba(140,180,255,.08);color:#
         <div class="fg"><label class="fl">Entrada (R$)</label><input class="fi" type="number" id="s-entrada" placeholder="0,00" min="0" step="0.01" oninput="calcSaldo()"></div>
         <div class="fg"><label class="fl">Saldo restante</label><input class="fi" id="s-saldo" readonly style="color:var(--org);font-weight:700"></div>
       </div>
+    </div>
+
+    <div class="fg" id="s-ajudante-box" style="display:none">
+      <label class="fl">Ajudante neste serviço <span style="color:var(--mut);font-weight:400;text-transform:none;letter-spacing:0">— opcional, lança a diária a pagar</span></label>
+      <select class="fs" id="s-ajudante"><option value="">Sem ajudante</option></select>
     </div>
 
     <div class="mf">
@@ -3110,6 +3129,7 @@ function iniciarApp(){
   carregarAvaliacoes();
   carregarProdutos();
   carregarMateriais();
+  carregarAjudantes();
   setTimeout(function(){
     if(typeof SEGMENTOS !== 'undefined'){
       const segSalvo = D.perfil.segmento || detectarSegmento(D.perfil.tipo);
@@ -3629,7 +3649,7 @@ function updDL(){
 // ══════════════════════════════════════════
 // RENDER
 // ══════════════════════════════════════════
-function render(){ rDash(); rServicos(); rRecebimentos(); rClientes(); rOrcamentos(); renderPrioridades(); renderNotifs(); rDespesas(); hydrateIcons(); }
+function render(){ rDash(); rServicos(); rRecebimentos(); rClientes(); rOrcamentos(); renderPrioridades(); renderNotifs(); rDespesas(); rAjudantes(); hydrateIcons(); }
 
 function dataLocal(iso){
   if(!iso) return null;
@@ -4840,6 +4860,7 @@ function abreSrv(){
   if(qtdBox)    qtdBox.style.display    = segsQ.includes(seg) ? '' : 'none';
   if(etapasBox) etapasBox.style.display = segsE.includes(seg) ? '' : 'none';
   atualizarDatalistTipo();
+  atualizarSeletorAjudante();
   abre('m-srv');
 }
 
@@ -4922,6 +4943,8 @@ async function salvarSrv(){
   }
   o._dbid = saved.id;
   D.servicos.unshift(o);
+  const ajSel = document.getElementById('s-ajudante')?.value;
+  if(ajSel !== '' && ajSel != null && D.ajudantes?.[+ajSel]) await lancarDiariaAjudante(D.ajudantes[+ajSel], o);
 
   // Cadastro automático do cliente
   const jaExiste = D.clientes.find(c => c.nm.toLowerCase() === o.cli.toLowerCase());
@@ -6895,13 +6918,13 @@ async function salvarModulo(nome, ativo){
   if(ativo){
     if(nome === 'produtos'   && !D.produtos.length)   await carregarProdutos();
     if(nome === 'materiais'  && !D.materiais.length)  await carregarMateriais();
-    if(nome === 'ajudantes'  && !D.ajudantes?.length) await carregarAjudantes();
+    if(nome === 'ajudantes') await carregarAjudantes();
     if(nome === 'avaliacoes' && !D.avaliacoes.length) await carregarAvaliacoes();
   }
 
   const nomes = {
     produtos:'Produtos',materiais:'Materiais',
-    ajudantes:'Ajudantes',contrato:'Contrato digital',
+    ajudantes:'Ajudantes',
     avaliacoes:'Avaliações'
   };
   toast(ativo ? ' ' + (nomes[nome]||nome) + ' ativado!' : (nomes[nome]||nome) + ' desativado');
@@ -6936,7 +6959,7 @@ function aplicarModulos(){
 
 function renderModulos(){
   const m = D.perfil.modulos || {};
-  const ids = ['produtos','ajudantes','materiais','contrato','avaliacoes'];
+  const ids = ['produtos','ajudantes','materiais','avaliacoes'];
   ids.forEach(id => {
     const el = document.getElementById('mod-' + id);
     if(el) el.checked = !!m[id];
@@ -7261,21 +7284,242 @@ function rProdutos(){
 }
 
 // ══════════════════════════════════════════
-// AJUDANTES (stub — implementação completa em breve)
+// AJUDANTES
+// Cadastro na tabela `ajudantes` (nome, valor_dia, ativo).
+// WhatsApp e comissão % ainda não têm coluna no banco: ficam salvos
+// neste aparelho (localStorage) até o SQL de novas colunas ser aprovado.
+// A diária/comissão de cada serviço vira despesa "Mão de obra" com
+// pag='A pagar'; o botão Pagar baixa essas despesas e zera o saldo.
 // ══════════════════════════════════════════
+function ajudantesExtra(){
+  try{ return JSON.parse(localStorage.getItem('sp_ajudantes_extra')||'{}'); }catch(e){ return {}; }
+}
+function salvarAjudanteExtra(aj){
+  const extra = ajudantesExtra();
+  const chave = aj._dbid || (aj.nome||'').toLowerCase();
+  extra[chave] = { wpp: aj.wpp||'', tipo: aj.tipo||'diaria', comissao: aj.comissao||0 };
+  localStorage.setItem('sp_ajudantes_extra', JSON.stringify(extra));
+}
+function aplicarExtraAjudante(aj){
+  const extra = ajudantesExtra();
+  const e = extra[aj._dbid] || extra[(aj.nome||'').toLowerCase()] || {};
+  aj.wpp = e.wpp||''; aj.tipo = e.tipo||'diaria'; aj.comissao = e.comissao||0;
+  return aj;
+}
+
 async function carregarAjudantes(){
   if(!USER_ID) return;
   if(!D.ajudantes) D.ajudantes = [];
   try{
     const { data } = await SUPA.from('ajudantes').select('*').eq('user_id', USER_ID).order('nome');
-    D.ajudantes = (data||[]).map(a=>({
+    D.ajudantes = (data||[]).map(a=>aplicarExtraAjudante({
       nome: a.nome, valor_dia: a.valor_dia||0, ativo: a.ativo, _dbid: a.id
     }));
   }catch(e){ console.error('Erro ajudantes:', e); }
+  rAjudantes();
+}
+
+function prefixoDiaria(aj){ return 'Diária ajudante: ' + aj.nome; }
+function despesasAjudante(aj){
+  const pref = prefixoDiaria(aj);
+  return (D.despesas||[]).filter(d=>d.cat==='Mão de obra' && (d.nm||'').startsWith(pref));
+}
+function saldoAjudante(aj){
+  return despesasAjudante(aj).filter(d=>d.pag==='A pagar').reduce((a,b)=>a+(+b.val||0),0);
+}
+function diasAjudanteMes(aj){
+  const mes = hj().slice(0,7);
+  return despesasAjudante(aj).filter(d=>d.dt && d.dt.startsWith(mes)).length;
+}
+
+function rAjudantes(){
+  const el = document.getElementById('ajudantes-lista');
+  const resumo = document.getElementById('ajudantes-resumo');
+  if(!el) return;
+  const lista = D.ajudantes||[];
+  const totalPagar = lista.reduce((a,aj)=>a+saldoAjudante(aj),0);
+  if(resumo){
+    resumo.innerHTML = lista.length ? `
+      <div class="srv-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div>
+          <div style="font-size:.72rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px">Total a pagar</div>
+          <div style="font-size:.82rem;color:var(--mut);margin-top:2px">${lista.length} ajudante(s) cadastrado(s)</div>
+        </div>
+        <div style="font-size:1.35rem;font-weight:800;color:${totalPagar>0?'var(--org)':'var(--grn)'};white-space:nowrap">${R$(totalPagar)}</div>
+      </div>` : '';
+  }
+  if(!lista.length){
+    el.innerHTML = `<div class="empty" style="padding:48px 20px">
+      <div style="font-weight:700;font-size:1rem;margin-bottom:6px">Nenhum ajudante ainda</div>
+      <div style="margin-bottom:18px">Cadastre quem trabalha com você e controle diárias e pagamentos</div>
+      <button class="btn btn-org" onclick="abrirNovoAjudante()">+ Cadastrar primeiro ajudante</button>
+    </div>`;
+    return;
+  }
+  el.innerHTML = lista.map((aj,i)=>{
+    const saldo = saldoAjudante(aj);
+    const dias = diasAjudanteMes(aj);
+    const valorTxt = aj.tipo==='comissao'
+      ? `Comissão de ${aj.comissao||0}% por serviço`
+      : `Diária de ${R$(aj.valor_dia)}`;
+    return `
+    <div class="srv-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px">
+        <div style="min-width:0">
+          <div class="srv-cli">${htmlSafe(aj.nome)}</div>
+          <div class="srv-tipo">${valorTxt}${aj.wpp ? ' · ' + htmlSafe(aj.wpp) : ''}</div>
+          <div class="srv-meta">${dias} diária(s) neste mês</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:.68rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px">A pagar</div>
+          <div style="font-size:1.2rem;font-weight:800;color:${saldo>0?'var(--org)':'var(--grn)'};white-space:nowrap">${R$(saldo)}</div>
+        </div>
+      </div>
+      <div class="srv-card-actions">
+        <button class="btn btn-grn btn-sm" onclick="pagarAjudante(${i})" ${saldo>0?'':'disabled style="opacity:.45"'}>Pagar</button>
+        <button class="btn btn-gho btn-sm" onclick="lancarDiariaManual(${i})">+ Diária hoje</button>
+        <button class="btn btn-gho btn-sm" onclick="whatsAjudante(${i})">WhatsApp</button>
+        <button class="btn btn-gho btn-sm" onclick="editarAjudante(${i})">Editar</button>
+        <button class="btn btn-del btn-sm srv-danger-action" onclick="deletarAjudante(${i})">Excluir</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleTipoAjudante(){
+  const tipo = document.getElementById('aj-tipo').value;
+  document.getElementById('aj-valor-dia-box').style.display = tipo==='diaria' ? '' : 'none';
+  document.getElementById('aj-comissao-box').style.display = tipo==='comissao' ? '' : 'none';
 }
 
 function abrirNovoAjudante(){
-  toast('Módulo Ajudantes em breve! ');
+  document.getElementById('aj-edit-idx').value = -1;
+  document.getElementById('m-ajudante-titulo').childNodes[0].textContent = ' Novo ajudante ';
+  clr('aj-nome','aj-wpp','aj-valor-dia','aj-comissao');
+  document.getElementById('aj-tipo').value = 'diaria';
+  toggleTipoAjudante();
+  abre('m-ajudante');
+}
+
+function editarAjudante(i){
+  const aj = D.ajudantes[i];
+  if(!aj) return;
+  document.getElementById('aj-edit-idx').value = i;
+  document.getElementById('m-ajudante-titulo').childNodes[0].textContent = ' Editar ajudante ';
+  document.getElementById('aj-nome').value = aj.nome||'';
+  document.getElementById('aj-wpp').value = aj.wpp||'';
+  document.getElementById('aj-tipo').value = aj.tipo||'diaria';
+  document.getElementById('aj-valor-dia').value = aj.valor_dia||'';
+  document.getElementById('aj-comissao').value = aj.comissao||'';
+  toggleTipoAjudante();
+  abre('m-ajudante');
+}
+
+async function salvarAjudante(){
+  const nome = document.getElementById('aj-nome').value.trim();
+  const wpp = document.getElementById('aj-wpp').value.trim();
+  const tipo = document.getElementById('aj-tipo').value;
+  const valorDia = parseFloat(document.getElementById('aj-valor-dia').value)||0;
+  const comissao = parseFloat(document.getElementById('aj-comissao').value)||0;
+  if(!nome) return toast('Digite o nome do ajudante');
+  if(tipo==='diaria' && !valorDia) return toast('Digite o valor da diária');
+  if(tipo==='comissao' && !comissao) return toast('Digite a comissão em %');
+
+  const idx = parseInt(document.getElementById('aj-edit-idx').value);
+  const aj = { nome, wpp, tipo, comissao, valor_dia: tipo==='diaria' ? valorDia : 0, ativo: true };
+  if(idx >= 0) aj._dbid = D.ajudantes[idx]._dbid;
+
+  const payload = { user_id: USER_ID, nome, valor_dia: aj.valor_dia, ativo: true };
+  let q;
+  if(aj._dbid) q = SUPA.from('ajudantes').update(payload).eq('id', aj._dbid).eq('user_id', USER_ID);
+  else q = SUPA.from('ajudantes').insert(payload);
+  const { data, error } = await q.select().single();
+  if(error){ console.error('Erro ajudante:', error); return toast('Erro ao salvar. Verifique sua conexão.'); }
+  aj._dbid = data.id;
+  salvarAjudanteExtra(aj);
+
+  if(idx >= 0) D.ajudantes[idx] = aj; else D.ajudantes.push(aj);
+  D.ajudantes.sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+  fecha('m-ajudante');
+  rAjudantes();
+  toast('Ajudante salvo!');
+}
+
+async function deletarAjudante(i){
+  const aj = D.ajudantes[i];
+  if(!aj) return;
+  if(!confirm('Remover ' + aj.nome + '? As diárias já lançadas continuam no histórico de despesas.')) return;
+  D.ajudantes.splice(i,1);
+  if(aj._dbid) await SUPA.from('ajudantes').delete().eq('id', aj._dbid).eq('user_id', USER_ID);
+  rAjudantes();
+  toast('Removido');
+}
+
+function atualizarSeletorAjudante(){
+  const box = document.getElementById('s-ajudante-box');
+  const sel = document.getElementById('s-ajudante');
+  if(!box || !sel) return;
+  const ativo = !!D.perfil.modulos?.ajudantes && (D.ajudantes||[]).length > 0;
+  box.style.display = ativo ? '' : 'none';
+  sel.innerHTML = '<option value="">Sem ajudante</option>' + (D.ajudantes||[]).map((aj,i)=>
+    `<option value="${i}">${htmlSafe(aj.nome)} — ${aj.tipo==='comissao' ? (aj.comissao||0)+'% de comissão' : R$(aj.valor_dia)+'/dia'}</option>`).join('');
+}
+
+async function lancarDiariaAjudante(aj, srv){
+  let val = 0;
+  if(aj.tipo==='comissao'){
+    val = (+srv.val||0) * (aj.comissao||0) / 100;
+    if(!val){ toast('Comissão de ' + aj.nome + ' não lançada: serviço sem valor.'); return; }
+  } else {
+    val = +aj.valor_dia||0;
+    if(!val) return;
+  }
+  const desp = {
+    nm: prefixoDiaria(aj) + (srv.cli ? ' · ' + srv.cli : ''),
+    cat: 'Mão de obra', val, dt: srv.dt || hj(), pag: 'A pagar',
+    parcela: null, totalParcelas: null
+  };
+  const sd = await sbSalvarDespesa(desp);
+  if(sd) desp._dbid = sd.id;
+  D.despesas.unshift(desp);
+  rAjudantes();
+}
+
+async function lancarDiariaManual(i){
+  const aj = D.ajudantes[i];
+  if(!aj) return;
+  if(aj.tipo==='comissao') return toast('Comissão é lançada ao agendar o serviço com valor.');
+  if(!confirm('Lançar diária de ' + R$(aj.valor_dia) + ' para ' + aj.nome + ' hoje?')) return;
+  await lancarDiariaAjudante(aj, { dt: hj(), cli: '', val: 0 });
+  rDespesas();
+  toast('Diária lançada para ' + aj.nome);
+}
+
+function whatsAjudante(i, msgPronta){
+  const aj = D.ajudantes[i];
+  if(!aj) return;
+  const tel = (aj.wpp||'').replace(/\D/g,'');
+  const msg = msgPronta || `Olá, ${aj.nome}! Tudo bem?`;
+  const url = tel ? `https://wa.me/55${tel}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(url,'_blank');
+}
+
+async function pagarAjudante(i){
+  const aj = D.ajudantes[i];
+  if(!aj) return;
+  const pendentes = despesasAjudante(aj).filter(d=>d.pag==='A pagar');
+  const total = pendentes.reduce((a,b)=>a+(+b.val||0),0);
+  if(!pendentes.length || !total) return toast('Nada a pagar para ' + aj.nome);
+  if(!confirm('Pagar ' + R$(total) + ' para ' + aj.nome + ' (' + pendentes.length + ' diária(s))?')) return;
+  for(const d of pendentes){
+    d.pag = 'PIX';
+    await sbSalvarDespesa(d);
+  }
+  const datas = pendentes.map(d=>d.dt).filter(Boolean).sort();
+  const periodo = datas.length > 1 ? ` de ${fd(datas[0])} a ${fd(datas[datas.length-1])}` : (datas[0] ? ` do dia ${fd(datas[0])}` : '');
+  rAjudantes(); rDespesas();
+  toast('Pagamento de ' + aj.nome + ' registrado!');
+  whatsAjudante(i, `Olá, ${aj.nome}! Acabei de te pagar ${R$(total)} referente a ${pendentes.length} diária(s)${periodo}. Obrigado pelo trabalho!`);
 }
 
 // ══════════════════════════════════════════
