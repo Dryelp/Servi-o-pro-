@@ -7285,9 +7285,9 @@ function rProdutos(){
 
 // ══════════════════════════════════════════
 // AJUDANTES
-// Cadastro na tabela `ajudantes` (nome, valor_dia, ativo).
-// WhatsApp e comissão % ainda não têm coluna no banco: ficam salvos
-// neste aparelho (localStorage) até o SQL de novas colunas ser aprovado.
+// Cadastro na tabela `ajudantes` (nome, valor_dia, ativo, wpp, tipo,
+// comissao) — sincroniza entre aparelhos. O localStorage fica só como
+// reserva/migração de dados salvos antes das colunas existirem.
 // A diária/comissão de cada serviço vira despesa "Mão de obra" com
 // pag='A pagar'; o botão Pagar baixa essas despesas e zera o saldo.
 // ══════════════════════════════════════════
@@ -7301,10 +7301,23 @@ function salvarAjudanteExtra(aj){
   localStorage.setItem('sp_ajudantes_extra', JSON.stringify(extra));
 }
 function aplicarExtraAjudante(aj){
+  // Banco manda; localStorage só preenche o que ainda não migrou.
   const extra = ajudantesExtra();
   const e = extra[aj._dbid] || extra[(aj.nome||'').toLowerCase()] || {};
-  aj.wpp = e.wpp||''; aj.tipo = e.tipo||'diaria'; aj.comissao = e.comissao||0;
+  aj._precisaMigrar = (!aj.wpp && !!e.wpp) || (!aj.tipo && !!e.tipo) || (!aj.comissao && !!e.comissao);
+  aj.wpp = aj.wpp || e.wpp || '';
+  aj.tipo = aj.tipo || e.tipo || 'diaria';
+  aj.comissao = aj.comissao || e.comissao || 0;
   return aj;
+}
+async function migrarExtraAjudantes(){
+  for(const aj of (D.ajudantes||[])){
+    if(!aj._precisaMigrar || !aj._dbid) continue;
+    const { error } = await SUPA.from('ajudantes')
+      .update({ wpp: aj.wpp||null, tipo: aj.tipo||'diaria', comissao: aj.comissao||0 })
+      .eq('id', aj._dbid).eq('user_id', USER_ID);
+    if(!error) aj._precisaMigrar = false;
+  }
 }
 
 async function carregarAjudantes(){
@@ -7313,8 +7326,10 @@ async function carregarAjudantes(){
   try{
     const { data } = await SUPA.from('ajudantes').select('*').eq('user_id', USER_ID).order('nome');
     D.ajudantes = (data||[]).map(a=>aplicarExtraAjudante({
-      nome: a.nome, valor_dia: a.valor_dia||0, ativo: a.ativo, _dbid: a.id
+      nome: a.nome, valor_dia: a.valor_dia||0, ativo: a.ativo, _dbid: a.id,
+      wpp: a.wpp||'', tipo: a.tipo||'', comissao: a.comissao||0
     }));
+    migrarExtraAjudantes();
   }catch(e){ console.error('Erro ajudantes:', e); }
   rAjudantes();
 }
@@ -7429,11 +7444,17 @@ async function salvarAjudante(){
   const aj = { nome, wpp, tipo, comissao, valor_dia: tipo==='diaria' ? valorDia : 0, ativo: true };
   if(idx >= 0) aj._dbid = D.ajudantes[idx]._dbid;
 
-  const payload = { user_id: USER_ID, nome, valor_dia: aj.valor_dia, ativo: true };
-  let q;
-  if(aj._dbid) q = SUPA.from('ajudantes').update(payload).eq('id', aj._dbid).eq('user_id', USER_ID);
-  else q = SUPA.from('ajudantes').insert(payload);
-  const { data, error } = await q.select().single();
+  const payload = { user_id: USER_ID, nome, valor_dia: aj.valor_dia, ativo: true,
+                    wpp: wpp||null, tipo, comissao };
+  const gravar = pl => aj._dbid
+    ? SUPA.from('ajudantes').update(pl).eq('id', aj._dbid).eq('user_id', USER_ID)
+    : SUPA.from('ajudantes').insert(pl);
+  let { data, error } = await gravar(payload).select().single();
+  if(error && /wpp|tipo|comissao|column/i.test(error.message||'')){
+    // Reserva: banco sem as colunas novas — salva o básico e o resto local.
+    const basico = { user_id: USER_ID, nome, valor_dia: aj.valor_dia, ativo: true };
+    ({ data, error } = await gravar(basico).select().single());
+  }
   if(error){ console.error('Erro ajudante:', error); return toast('Erro ao salvar. Verifique sua conexão.'); }
   aj._dbid = data.id;
   salvarAjudanteExtra(aj);
