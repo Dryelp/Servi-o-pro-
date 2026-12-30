@@ -1011,6 +1011,41 @@ html[data-tema="claro"] [style*="linear-gradient(135deg, #fff"]{
   html[data-tema="claro"] .mob-more-menu{background:#ffffff!important}
   html[data-tema="claro"] .mob-more-btn{background:rgba(100,116,139,.12);color:var(--mut)}
 }
+
+/* Login novo: arte de verdade + Google primeiro (reel @jorgedaweb adaptado).
+   A tela de login fica sempre no fundo escuro da arte, mesmo no modo claro,
+   para a arte fundir sem emenda; o restante do app segue a luz ambiente. */
+#tela-login{padding:0;background:#050f22;backdrop-filter:none}
+#tela-login .welcome-box{width:100%;max-width:480px;height:100dvh;max-height:100dvh;border-radius:0;border:0;padding:0;text-align:left;display:flex;flex-direction:column;overflow-y:auto;background:linear-gradient(180deg,#081a3d 0%,#050f22 62%);box-shadow:none;animation:none;color:#eef4ff}
+.login-arte{position:relative;height:min(452px,54dvh);min-height:300px;flex:none}
+.login-arte img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block}
+.login-arte::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,15,34,.12) 55%,rgba(5,15,34,.72) 86%,#050f22 100%)}
+.login-brand{position:absolute;left:24px;right:24px;bottom:14px;z-index:2}
+.login-brand .welcome-title{font-size:31px;font-weight:800;letter-spacing:-.02em;color:#eef4ff;margin:0}
+.login-brand .welcome-title span{color:#ff7a1a}
+.login-brand .welcome-sub{font-size:13.5px;color:#a9bede;margin:3px 0 0}
+#tela-login.login-compacto .login-arte{height:230px;min-height:230px}
+.login-corpo{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 22px calc(20px + env(safe-area-inset-bottom))}
+.login-btn{position:relative;width:100%;height:54px;border-radius:14px;border:none;font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:11px;cursor:pointer;font-family:inherit}
+.login-btn-google{background:#ffffff;color:#1c2733;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.login-btn-email{margin-top:12px;background:rgba(140,180,255,.10);color:#eef4ff;border:1px solid rgba(140,180,255,.28)}
+.login-tag{position:absolute;top:-10px;right:14px;background:#ff7a1a;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:99px;box-shadow:0 4px 12px rgba(255,122,26,.45)}
+.login-criar{margin-top:18px;text-align:center;font-size:14px;color:#a9bede;background:none;border:none;cursor:pointer;font-family:inherit;width:100%}
+.login-criar b{color:#ffb37a}
+.login-priv{margin-top:16px;text-align:center}
+.login-priv a{font-size:12px;color:#7186a8;text-decoration:underline;text-underline-offset:3px}
+#tela-login .fl{color:#a9bede}
+#tela-login .fi{background:rgba(140,180,255,.08);border:1px solid rgba(140,180,255,.28);color:#eef4ff}
+#tela-login .fi::placeholder{color:#7186a8}
+#tela-login .btn-gho{background:rgba(140,180,255,.10);color:#eef4ff;border:1px solid rgba(140,180,255,.28)}
+.login-voltar{display:block;margin:14px auto 0;background:none;border:none;color:#8fb4e8;font-size:13.5px;cursor:pointer;font-family:inherit}
+html[data-tema="claro"] #tela-login{background:#050f22}
+html[data-tema="claro"] #tela-login .welcome-box{background:linear-gradient(180deg,#081a3d 0%,#050f22 62%)}
+html[data-tema="claro"] #tela-login .fi{background:rgba(140,180,255,.08);color:#eef4ff}
+@media(min-width:700px){
+  #tela-login{padding:24px;background:rgba(3,6,12,.82)}
+  #tela-login .welcome-box{height:min(844px,calc(100dvh - 48px));border-radius:24px;border:1px solid rgba(140,180,255,.22);box-shadow:0 28px 70px rgba(0,0,0,.65)}
+}
 </style>
 </head>
 <body>
@@ -1027,12 +1062,22 @@ html[data-tema="claro"] [style*="linear-gradient(135deg, #fff"]{
 
 <!-- LOGIN -->
 <div class="welcome-overlay" id="tela-login" style="display:none">
-  <div class="welcome-box" style="max-width:420px">
-    <div class="welcome-ico" id="login-ico"><span style="display:inline-flex;width:54px;height:54px;border-radius:14px;background:var(--org);color:#fff;align-items:center;justify-content:center;font-size:1rem;font-weight:800">AP</span></div>
-    <div class="welcome-title">AutônomoPro</div>
-    <div class="welcome-sub" id="login-sub">Entre na sua conta para continuar</div>
+  <div class="welcome-box">
+    <div class="login-arte">
+      <img src="login-arte.svg" alt="" fetchpriority="high">
+      <div class="login-brand">
+        <div class="welcome-title">Autônomo<span>Pro</span></div>
+        <div class="welcome-sub" id="login-sub">Entre na sua conta para continuar</div>
+      </div>
+    </div>
+    <div class="login-corpo">
+    <div id="login-inicio">
+      <button class="login-btn login-btn-google" onclick="entrarComGoogle()" aria-label="Continuar com Google"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 12.23c0-.72-.06-1.4-.19-2.05H12v3.88h5.24a4.48 4.48 0 0 1-1.94 2.94v2.52h3.15c1.84-1.69 2.9-4.19 2.9-7.29Z"/><path fill="#34A853" d="M12 21.73c2.62 0 4.82-.87 6.43-2.36L15.28 16.9c-.87.58-1.98.92-3.28.92-2.52 0-4.65-1.7-5.41-3.98H3.33v2.6A9.72 9.72 0 0 0 12 21.73Z"/><path fill="#FBBC05" d="M6.59 13.84a5.85 5.85 0 0 1 0-3.67v-2.6H3.33a9.73 9.73 0 0 0 0 8.87l3.26-2.6Z"/><path fill="#EA4335" d="M12 6.18c1.42 0 2.69.49 3.69 1.45l2.77-2.77C16.82 3.33 14.62 2.27 12 2.27a9.72 9.72 0 0 0-8.67 5.3l3.26 2.6C7.35 7.88 9.48 6.18 12 6.18Z"/></svg>Continuar com Google<span class="login-tag" id="tag-google" style="display:none">Último usado</span></button>
+      <button class="login-btn login-btn-email" onclick="mostrarLogin()" aria-label="Continuar com e-mail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8fb4e8" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>Continuar com e-mail<span class="login-tag" id="tag-email" style="display:none">Último usado</span></button>
+      <button class="login-criar" onclick="mostrarCadastro()">Ainda não tem conta? <b>Criar conta grátis</b></button>
+    </div>
 
-    <div id="login-form">
+    <div id="login-form" style="display:none">
       <div class="fg" style="text-align:left"><label class="fl">E-mail</label><input class="fi" id="login-email" type="email" placeholder="seu@email.com"></div>
       <div class="fg" style="text-align:left">
         <label class="fl">Senha</label>
@@ -1046,10 +1091,8 @@ html[data-tema="claro"] [style*="linear-gradient(135deg, #fff"]{
         Permanecer logado
       </label>
       <button class="btn btn-org" style="width:100%;justify-content:center;padding:13px;margin-top:8px" onclick="fazerLogin()">Entrar</button>
-      <div style="display:flex;align-items:center;gap:10px;margin:16px 0 10px;color:var(--mut);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em"><span style="height:1px;flex:1;background:var(--bor)"></span>ou<span style="height:1px;flex:1;background:var(--bor)"></span></div>
-      <button class="btn btn-gho" style="width:100%;justify-content:center;gap:10px" onclick="entrarComGoogle()" aria-label="Continuar com Google"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 12.23c0-.72-.06-1.4-.19-2.05H12v3.88h5.24a4.48 4.48 0 0 1-1.94 2.94v2.52h3.15c1.84-1.69 2.9-4.19 2.9-7.29Z"/><path fill="#34A853" d="M12 21.73c2.62 0 4.82-.87 6.43-2.36L15.28 16.9c-.87.58-1.98.92-3.28.92-2.52 0-4.65-1.7-5.41-3.98H3.33v2.6A9.72 9.72 0 0 0 12 21.73Z"/><path fill="#FBBC05" d="M6.59 13.84a5.85 5.85 0 0 1 0-3.67v-2.6H3.33a9.73 9.73 0 0 0 0 8.87l3.26-2.6Z"/><path fill="#EA4335" d="M12 6.18c1.42 0 2.69.49 3.69 1.45l2.77-2.77C16.82 3.33 14.62 2.27 12 2.27a9.72 9.72 0 0 0-8.67 5.3l3.26 2.6C7.35 7.88 9.48 6.18 12 6.18Z"/></svg>Continuar com Google</button>
-      <button class="btn btn-gho" style="width:100%;justify-content:center;margin-top:8px" onclick="mostrarCadastro()">Criar conta grátis</button>
-      <button onclick="mostrarEsqueciSenha()" style="background:none;border:none;color:var(--mut);font-size:.82rem;margin-top:10px;cursor:pointer;text-decoration:underline">Esqueci minha senha</button>
+      <button onclick="mostrarEsqueciSenha()" style="display:block;margin:15px auto 0;background:none;border:none;color:#a9bede;font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:inherit">Esqueci minha senha</button>
+      <button class="login-voltar" onclick="mostrarInicioLogin()">← Voltar</button>
     </div>
 
     <div id="cadastro-form" style="display:none">
@@ -1065,7 +1108,7 @@ html[data-tema="claro"] [style*="linear-gradient(135deg, #fff"]{
       <div class="fg" style="text-align:left"><label class="fl">O que você faz?</label><input class="fi" id="cad-tipo" placeholder="Ex: Elétrica, frete, doces..."></div>
       <button class="btn btn-org" style="width:100%;justify-content:center;padding:13px;margin-top:4px" onclick="fazerCadastro()">Criar conta grátis </button>
       <button class="btn btn-gho" style="width:100%;justify-content:center;gap:10px;margin-top:8px" onclick="entrarComGoogle()" aria-label="Criar conta com Google"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 12.23c0-.72-.06-1.4-.19-2.05H12v3.88h5.24a4.48 4.48 0 0 1-1.94 2.94v2.52h3.15c1.84-1.69 2.9-4.19 2.9-7.29Z"/><path fill="#34A853" d="M12 21.73c2.62 0 4.82-.87 6.43-2.36L15.28 16.9c-.87.58-1.98.92-3.28.92-2.52 0-4.65-1.7-5.41-3.98H3.33v2.6A9.72 9.72 0 0 0 12 21.73Z"/><path fill="#FBBC05" d="M6.59 13.84a5.85 5.85 0 0 1 0-3.67v-2.6H3.33a9.73 9.73 0 0 0 0 8.87l3.26-2.6Z"/><path fill="#EA4335" d="M12 6.18c1.42 0 2.69.49 3.69 1.45l2.77-2.77C16.82 3.33 14.62 2.27 12 2.27a9.72 9.72 0 0 0-8.67 5.3l3.26 2.6C7.35 7.88 9.48 6.18 12 6.18Z"/></svg>Continuar com Google</button>
-      <button class="btn btn-gho" style="width:100%;justify-content:center;margin-top:8px" onclick="mostrarLogin()">Já tenho conta</button>
+      <button class="btn btn-gho" style="width:100%;justify-content:center;margin-top:8px" onclick="mostrarInicioLogin()">Já tenho conta</button>
     </div>
 
     <div id="esqueci-form" style="display:none">
@@ -1088,8 +1131,9 @@ html[data-tema="claro"] [style*="linear-gradient(135deg, #fff"]{
     <div id="login-loading" style="display:none;text-align:center;padding:20px;color:var(--mut);font-size:.9rem">
        Aguarde...
     </div>
-    <div style="text-align:center;margin-top:16px">
-      <a href="privacidade.html" target="_blank" rel="noopener" style="color:var(--mut);font-size:.78rem;text-decoration:underline">Política de Privacidade</a>
+    <div class="login-priv">
+      <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>
+    </div>
     </div>
   </div>
 </div>
@@ -2563,6 +2607,7 @@ window.onload = async () => {
   if(session){
     USER_ID = session.user.id;
     USER_EMAIL = session.user.email || '';
+    registrarMetodoDaSessao(session);
     await carregarDadosSupabase();
     iniciarApp();
   } else {
@@ -2575,6 +2620,7 @@ window.onload = async () => {
     if(event === 'SIGNED_IN' && session){
       USER_ID = session.user.id;
       USER_EMAIL = session.user.email || '';
+      registrarMetodoDaSessao(session);
       await carregarDadosSupabase();
       iniciarApp();
     } else if(event === 'SIGNED_OUT'){
@@ -2584,7 +2630,38 @@ window.onload = async () => {
   });
 };
 
+/* Etiqueta "Último usado": método do último login com sucesso, só neste aparelho */
+function registrarUltimoLogin(metodo){
+  try{ localStorage.setItem('sp_ultimo_login', metodo); }catch(e){}
+  aplicarEtiquetaUltimoLogin();
+}
+function aplicarEtiquetaUltimoLogin(){
+  let metodo=null;
+  try{ metodo=localStorage.getItem('sp_ultimo_login'); }catch(e){}
+  const tg=document.getElementById('tag-google');
+  const te=document.getElementById('tag-email');
+  if(tg) tg.style.display = metodo==='google' ? '' : 'none';
+  if(te) te.style.display = metodo==='email' ? '' : 'none';
+}
+function registrarMetodoDaSessao(session){
+  const prov=session && session.user && session.user.app_metadata && session.user.app_metadata.provider;
+  if(prov==='google' || prov==='email') registrarUltimoLogin(prov);
+}
+function esconderEstadosLogin(){
+  ['login-inicio','login-form','cadastro-form','esqueci-form','nova-senha-form','login-loading'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.style.display='none';
+  });
+}
+function mostrarInicioLogin(){
+  document.getElementById('tela-login').classList.remove('login-compacto');
+  document.getElementById('login-sub').textContent = 'Entre na sua conta para continuar';
+  esconderEstadosLogin();
+  document.getElementById('login-inicio').style.display = '';
+  aplicarEtiquetaUltimoLogin();
+}
+
 function mostrarTelaLogin(){
+  mostrarInicioLogin();
   document.getElementById('tela-login').style.display = 'flex';
   const sb = document.querySelector('.sidebar'); if(sb) sb.style.display = 'none';
   const mn = document.querySelector('.main');    if(mn) mn.style.display = 'none';
@@ -2600,23 +2677,19 @@ function esconderTelaLogin(){
 
 function mostrarLogin(){
   document.getElementById('login-sub').textContent = 'Entre na sua conta para continuar';
+  esconderEstadosLogin();
   document.getElementById('login-form').style.display = '';
-  document.getElementById('cadastro-form').style.display = 'none';
-  document.getElementById('login-loading').style.display = 'none';
-  const ef = document.getElementById('esqueci-form');
-  if(ef) ef.style.display = 'none';
 }
 
 function mostrarCadastro(){
+  document.getElementById('tela-login').classList.add('login-compacto');
   document.getElementById('login-sub').textContent = 'Crie sua conta gratis agora';
-  document.getElementById('login-form').style.display = 'none';
+  esconderEstadosLogin();
   document.getElementById('cadastro-form').style.display = '';
-  document.getElementById('login-loading').style.display = 'none';
 }
 
 function mostrarLoading(msg){
-  document.getElementById('login-form').style.display = 'none';
-  document.getElementById('cadastro-form').style.display = 'none';
+  esconderEstadosLogin();
   document.getElementById('login-loading').style.display = '';
   document.getElementById('login-loading').innerHTML = msg || 'Aguarde...';
 }
@@ -2639,10 +2712,7 @@ function mostrarTelaRedefinirSenha(){
   const mn = document.querySelector('.main');    if(mn) mn.style.display = 'none';
   const mb = document.querySelector('.mob-bar'); if(mb) mb.style.display = 'none';
   document.getElementById('login-sub').textContent = 'Criar nova senha';
-  document.getElementById('login-form').style.display = 'none';
-  document.getElementById('cadastro-form').style.display = 'none';
-  document.getElementById('esqueci-form').style.display = 'none';
-  document.getElementById('login-loading').style.display = 'none';
+  esconderEstadosLogin();
   document.getElementById('nova-senha-form').style.display = '';
 }
 
@@ -2673,10 +2743,8 @@ async function salvarNovaSenha(){
 
 function mostrarEsqueciSenha(){
   document.getElementById('login-sub').textContent = 'Redefinir senha';
-  document.getElementById('login-form').style.display = 'none';
-  document.getElementById('cadastro-form').style.display = 'none';
+  esconderEstadosLogin();
   document.getElementById('esqueci-form').style.display = '';
-  document.getElementById('login-loading').style.display = 'none';
 }
 
 async function enviarResetSenha(){
@@ -2707,6 +2775,7 @@ async function fazerLogin(){
     toast('Email ou senha incorretos');
     return;
   }
+  registrarUltimoLogin('email');
   // Salvar preferência de "lembrar"
   if(!lembrar){
     // Sessão expira ao fechar o navegador
@@ -2724,7 +2793,7 @@ async function entrarComGoogle(){
     options: { redirectTo }
   });
   if(error){
-    mostrarLogin();
+    mostrarInicioLogin();
     console.error('Erro no login Google:', error);
     toast('Não foi possível entrar com Google. Tente novamente.');
   }
@@ -2741,6 +2810,7 @@ async function fazerCadastro(){
   const { data, error } = await SUPA.auth.signUp({ email, password: senha });
   if(error){ mostrarCadastro(); toast(error.message); return; }
   if(data.user){
+    registrarUltimoLogin('email');
     await SUPA.from('profiles').upsert({
       id: data.user.id, nome, tipo,
       segmento: detectarSegmento(tipo)
