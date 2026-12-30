@@ -851,6 +851,8 @@ input:checked+.slider:before{transform:translateX(21px)}
    1 Hierarquia · 2 Grade de 8 · 3 Escala de fonte enxuta
    4 Fundo ambiente de ponta a ponta · 5 Vidro em camadas
    6 Luz ambiente (claro de dia, escuro a noite, com trava)
+   Ajuste 2026-12-30: cards de volta ao tamanho compacto de antes
+   (feedback do Andryel); fundo, cores, vidro e tema ficam.
    ════════════════════════════════════════════════════════════ */
 :root{
   --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:40px;--s6:48px;
@@ -860,57 +862,62 @@ input:checked+.slider:before{transform:translateX(21px)}
   --vidro-borda:rgba(148,163,184,.28);
   --vidro-num:rgba(255,255,255,.05);
 }
-body{font-size:var(--fs-15)}
+/* corpo no tamanho original; a escala nova vale so pros rotulos */
 /* 2 · Grade de 8: espacamentos em multiplos de 8 nas telas principais */
-.main{padding:var(--s4)}
-.topbar{margin-bottom:var(--s3);gap:var(--s2)}
-.stats{gap:var(--s2);margin-bottom:var(--s3)}
-.dash-hero{padding:var(--s1) 0 0;margin-bottom:var(--s2)}
-.dash-hoje,.dash-dinheiro,.dash-assistente,.dash-historico{margin-bottom:var(--s2);padding:var(--s3)}
-.dash-hoje-actions{gap:var(--s1);margin-top:var(--s2)}
-.dinheiro-grid{gap:var(--s1);margin-top:var(--s2)}
-.dinheiro-num{padding:var(--s2)}
-.dinheiro-bar{height:var(--s1);margin-top:var(--s2)}
-.dinheiro-rodape{margin-top:var(--s2);gap:var(--s1) var(--s2)}
-.assistente-acao{gap:var(--s2);padding:var(--s2) 0}
-.assistente-btns{gap:var(--s1);margin-top:var(--s1)}
-.agenda-grid{gap:var(--s1);padding:var(--s2)}
-.agenda-day{min-height:var(--s6)}
-.btn{min-height:var(--s6);padding:var(--s1) var(--s2);gap:var(--s1)}
-.btn-sm{min-height:var(--s5);padding:var(--s1) var(--s2)}
-.sc{padding:var(--s2)}
-.ph{padding:var(--s2)}
+.main{padding:28px 32px}
+.topbar{margin-bottom:24px;gap:12px}
+.stats{gap:12px;margin-bottom:20px}
+.dash-hero{padding:4px 2px 2px;margin-bottom:12px}
+.dash-hoje{margin-bottom:14px;padding:18px}
+.dash-dinheiro,.dash-assistente,.dash-historico{margin-bottom:14px;padding:16px}
+.dash-hoje-actions{gap:8px;margin-top:14px}
+.dinheiro-grid{gap:10px;margin-top:14px}
+.dinheiro-num{padding:10px 12px}
+.dinheiro-bar{height:10px;margin-top:12px}
+.dinheiro-rodape{margin-top:14px;gap:6px 14px}
+.assistente-acao{gap:12px;padding:12px 0}
+.assistente-btns{gap:8px;margin-top:9px}
+.agenda-grid{gap:3px;padding:10px}
+.agenda-day{min-height:44px}
+.btn{min-height:42px;padding:10px 17px;gap:6px}
+.btn-sm{min-height:36px;padding:7px 12px}
+.sc{padding:16px 15px 13px}
+.ph{padding:13px 18px 12px}
 @media(max-width:900px){
-  .main{padding:var(--s2) var(--s2) 112px}
-  .dash-hoje,.dash-dinheiro,.dash-assistente,.dash-historico{padding:var(--s2)}
-  .dinheiro-num{padding:var(--s1)}
-  .agenda-grid{gap:4px;padding:var(--s1)}
+  .main{padding:14px 12px 96px}
+  .dash-hoje{padding:16px 15px}
+  .dash-dinheiro,.dash-assistente,.dash-historico{padding:16px}
 }
+@media(max-width:760px){.main{padding-bottom:118px}}
 /* 3 · Escala de fonte enxuta: 12/13/15/17/20/28, nada miudo */
-.pg-title,.dash-hero .pg-title{font-size:var(--fs-28)}
-.pg-sub,.dash-hero .pg-sub{font-size:var(--fs-15)}
-.dash-hoje-main{font-size:var(--fs-20)}
-.dash-hoje-sub,.assistente-brief,.assistente-msg{font-size:var(--fs-15)}
-.dash-hoje-kicker,.assistente-kicker,.dinheiro-kicker{font-size:var(--fs-12)}
-.dinheiro-meta{font-size:var(--fs-15)}
-.dinheiro-num small{font-size:var(--fs-12)}
-.dinheiro-num strong{font-size:var(--fs-17);font-family:var(--mono);letter-spacing:-.03em;white-space:nowrap}
-.dinheiro-rodape{font-size:var(--fs-13)}
+.pg-title{font-size:1.85rem}
+.dash-hero .pg-title{font-size:2rem}
+.dash-hero .pg-sub{font-size:.92rem}
+.dash-hoje-main{font-size:1.32rem}
+.dash-hoje-sub{font-size:.92rem}
+.assistente-brief{font-size:1.02rem}
+.assistente-msg{font-size:.88rem}
+.dash-hoje-kicker,.assistente-kicker,.dinheiro-kicker{font-size:.72rem}
+.dinheiro-meta{font-size:.9rem}
+.dinheiro-num small{font-size:.68rem}
+.dinheiro-num strong{font-size:1.05rem;font-family:var(--mono);letter-spacing:-.03em;white-space:nowrap}
+.dinheiro-rodape{font-size:.88rem}
 .sc-lbl,.fl,.badge,.agenda-weekday,.nav-sec{font-size:var(--fs-12)}
 .sc-hint,.srv-tipo,.srv-meta,.rec-sub,.client-sub,.orc-sub,.expense-sub,.ts{font-size:var(--fs-13)}
-.btn{font-size:var(--fs-15)} .btn-sm{font-size:var(--fs-13)}
+.btn{font-size:.9rem} .btn-sm{font-size:.8rem}
 .nb{font-size:var(--fs-15)} .tl{font-size:var(--fs-15)}
-.agenda-month{font-size:var(--fs-17)}
+.agenda-month{font-size:1.12rem}
 .mb,.mb-add{font-size:var(--fs-12)}
 .mob-more-btn{font-size:var(--fs-13)}
-@media(max-width:560px){.dinheiro-num strong{font-size:var(--fs-13)}}
+@media(max-width:560px){.dinheiro-grid{gap:7px}.dinheiro-num{padding:9px}.dinheiro-num strong{font-size:.92rem}}
+@media(max-width:900px){.dash-hero .pg-title{font-size:1.7rem}.dash-hoje-main{font-size:1.18rem}}
 /* 1 · Hierarquia: o numero que importa domina, o resto recua */
-.dinheiro-valor{font-family:var(--mono);font-size:clamp(2.25rem,9vw,3.5rem);
-  font-weight:700;letter-spacing:-.04em;line-height:1.05;white-space:nowrap}
-.dinheiro-pct{font-size:var(--fs-20);opacity:.85;position:absolute;top:0;right:0;z-index:1}
+.dinheiro-valor{font-family:var(--mono);font-size:2rem;font-weight:800;letter-spacing:-.03em;line-height:1.15;white-space:nowrap}
+.dinheiro-pct{font-size:1.3rem;opacity:.9;position:absolute;top:0;right:0;z-index:1}
 .assistente-valor{letter-spacing:-.03em}
 .dinheiro-num small{letter-spacing:.01em;white-space:nowrap}
 .dinheiro-top>div:first-child{flex:1 1 auto}
+@media(max-width:560px){.dinheiro-valor{font-size:1.65rem}}
 .agenda-day.selected.today .agenda-day-number{background:linear-gradient(135deg,var(--org),#f04e12);color:#fff;box-shadow:0 6px 16px rgba(255,107,26,.4)}
 /* 4+5 · Fundo ambiente de ponta a ponta atras do placar + vidro */
 .dash-dinheiro{position:relative;background:var(--vidro);border:1px solid var(--vidro-borda);
