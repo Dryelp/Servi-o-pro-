@@ -160,7 +160,7 @@ tbody td{padding:9px 14px;vertical-align:middle}
 /* MODAL */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:500;align-items:center;justify-content:center;padding:12px}
 .overlay.open{display:flex}
-.modal{background:var(--sur);border-radius:16px;padding:26px;width:480px;max-width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(30,15,0,.22);animation:popIn .22s cubic-bezier(.34,1.56,.64,1)}
+.modal{background:var(--sur);border-radius:16px;padding:26px;width:480px;max-width:100%;min-width:0;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(30,15,0,.22);animation:popIn .22s cubic-bezier(.34,1.56,.64,1)}
 .modal-lg{width:600px}
 @keyframes popIn{from{transform:scale(.92) translateY(12px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
 .mt{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;color:var(--brn);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
@@ -171,7 +171,7 @@ tbody td{padding:9px 14px;vertical-align:middle}
 .fi,.fs{width:100%;background:var(--bg);border:1.5px solid var(--bor);border-radius:8px;padding:9px 11px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.86rem;color:var(--txt);outline:none;transition:border-color .2s,box-shadow .2s,background .2s;appearance:none}
 .fi:focus,.fs:focus{border-color:var(--org);box-shadow:0 0 0 3px rgba(234,88,12,.12);outline:none}
 .fi::placeholder{color:var(--mut)}
-.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.frow>.fg{min-width:0}
 /* Lista de clientes propria (substitui datalist nativo) */
 .cli-pick{position:relative}
 .cli-pick-lista{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--sur);border:1.5px solid var(--bor);border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.35);max-height:264px;overflow-y:auto;padding:6px}
@@ -1805,7 +1805,7 @@ html[data-tema="claro"] #tela-login .fi{background:rgba(140,180,255,.08);color:#
 <!-- AJUDANTES -->
   <div class="page" id="pg-ajudantes">
     <div class="topbar">
-      <div><div class="pg-title">Ajudantes</div><div class="pg-sub">Controle comissões e pagamentos</div></div>
+      <div><div class="pg-title">Ajudantes</div><div class="pg-sub">Controle diárias e pagamentos</div></div>
       <div class="tb-right"><button class="btn btn-org" onclick="abrirNovoAjudante()">+ Novo ajudante</button></div>
     </div>
     <div id="ajudantes-resumo"></div>
@@ -1819,19 +1819,30 @@ html[data-tema="claro"] #tela-login .fi{background:rgba(140,180,255,.08);color:#
     <input type="hidden" id="aj-edit-idx" value="-1">
     <div class="fg"><label class="fl">Nome do ajudante</label><input class="fi" id="aj-nome" placeholder="Ex: João, Pedro..."></div>
     <div class="fg"><label class="fl">WhatsApp</label><input class="fi" id="aj-wpp" placeholder="Ex: 11 99999-9999" inputmode="tel"></div>
-    <div class="frow">
-      <div class="fg"><label class="fl">Forma de pagamento</label>
-        <select class="fs" id="aj-tipo" onchange="toggleTipoAjudante()">
-          <option value="diaria">Diária</option>
-          <option value="comissao">Comissão %</option>
-        </select>
-      </div>
-      <div class="fg" id="aj-valor-dia-box"><label class="fl">Valor da diária (R$)</label><input class="fi" type="number" id="aj-valor-dia" placeholder="0,00" min="0" step="0.01"></div>
-      <div class="fg" id="aj-comissao-box" style="display:none"><label class="fl">Comissão (%)</label><input class="fi" type="number" id="aj-comissao" placeholder="Ex: 20" min="0" max="100" step="0.1"></div>
+    <div class="fg"><label class="fl">Valor da diária padrão (R$)</label><input class="fi" type="number" id="aj-valor-dia" placeholder="Ex: 180,00" min="0" step="0.01" inputmode="decimal">
+      <div style="font-size:.78rem;color:var(--mut);margin-top:6px">É só o valor sugerido. Em cada lançamento você pode ajustar: combinou R$ 400 num serviço, lança diária de R$ 400.</div>
     </div>
     <div class="mf">
       <button class="btn btn-org" style="flex:1;justify-content:center" onclick="salvarAjudante()"> Salvar ajudante</button>
       <button class="btn btn-gho" onclick="fecha('m-ajudante')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+  <!-- Modal Lançar diária -->
+<div class="overlay" id="m-diaria">
+  <div class="modal">
+    <div class="mt"> Lançar diária <button class="xbtn" onclick="fecha('m-diaria')">✕</button></div>
+    <input type="hidden" id="dia-aj-idx" value="-1">
+    <div id="dia-aj-nome" style="font-weight:700;font-size:1rem;margin-bottom:14px"></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Valor da diária (R$)</label><input class="fi" type="number" id="dia-valor" placeholder="0,00" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="fg"><label class="fl">Data</label><input class="fi" type="date" id="dia-data"></div>
+    </div>
+    <div style="font-size:.78rem;color:var(--mut);margin:2px 0 14px">Entra como despesa de mão de obra a pagar e soma no saldo do ajudante.</div>
+    <div class="mf">
+      <button class="btn btn-org" style="flex:1;justify-content:center" onclick="confirmarLancarDiaria()"> Lançar diária</button>
+      <button class="btn btn-gho" onclick="fecha('m-diaria')">Cancelar</button>
     </div>
   </div>
 </div>
@@ -7285,10 +7296,13 @@ function rProdutos(){
 
 // ══════════════════════════════════════════
 // AJUDANTES
-// Cadastro na tabela `ajudantes` (nome, valor_dia, ativo, wpp, tipo,
-// comissao) — sincroniza entre aparelhos. O localStorage fica só como
-// reserva/migração de dados salvos antes das colunas existirem.
-// A diária/comissão de cada serviço vira despesa "Mão de obra" com
+// Só diária, com valor editável em cada lançamento (decisão do dono:
+// comissão % automática gera informação errada quando o cliente paga
+// parcial, atrasa ou cancela; quem sabe o combinado é o autônomo).
+// Cadastro na tabela `ajudantes` (nome, valor_dia, ativo, wpp) —
+// sincroniza entre aparelhos. As colunas tipo/comissao ficam no banco
+// sem uso; grava-se tipo='diaria'. Ajudante antigo salvo como comissão
+// é tratado como diária. Cada diária vira despesa "Mão de obra" com
 // pag='A pagar'; o botão Pagar baixa essas despesas e zera o saldo.
 // ══════════════════════════════════════════
 function ajudantesExtra(){
@@ -7297,24 +7311,23 @@ function ajudantesExtra(){
 function salvarAjudanteExtra(aj){
   const extra = ajudantesExtra();
   const chave = aj._dbid || (aj.nome||'').toLowerCase();
-  extra[chave] = { wpp: aj.wpp||'', tipo: aj.tipo||'diaria', comissao: aj.comissao||0 };
+  extra[chave] = { wpp: aj.wpp||'' };
   localStorage.setItem('sp_ajudantes_extra', JSON.stringify(extra));
 }
 function aplicarExtraAjudante(aj){
   // Banco manda; localStorage só preenche o que ainda não migrou.
   const extra = ajudantesExtra();
   const e = extra[aj._dbid] || extra[(aj.nome||'').toLowerCase()] || {};
-  aj._precisaMigrar = (!aj.wpp && !!e.wpp) || (!aj.tipo && !!e.tipo) || (!aj.comissao && !!e.comissao);
+  aj._precisaMigrar = (!aj.wpp && !!e.wpp) || aj.tipo === 'comissao';
   aj.wpp = aj.wpp || e.wpp || '';
-  aj.tipo = aj.tipo || e.tipo || 'diaria';
-  aj.comissao = aj.comissao || e.comissao || 0;
+  aj.tipo = 'diaria';
   return aj;
 }
 async function migrarExtraAjudantes(){
   for(const aj of (D.ajudantes||[])){
     if(!aj._precisaMigrar || !aj._dbid) continue;
     const { error } = await SUPA.from('ajudantes')
-      .update({ wpp: aj.wpp||null, tipo: aj.tipo||'diaria', comissao: aj.comissao||0 })
+      .update({ wpp: aj.wpp||null, tipo: 'diaria', comissao: 0 })
       .eq('id', aj._dbid).eq('user_id', USER_ID);
     if(!error) aj._precisaMigrar = false;
   }
@@ -7327,7 +7340,7 @@ async function carregarAjudantes(){
     const { data } = await SUPA.from('ajudantes').select('*').eq('user_id', USER_ID).order('nome');
     D.ajudantes = (data||[]).map(a=>aplicarExtraAjudante({
       nome: a.nome, valor_dia: a.valor_dia||0, ativo: a.ativo, _dbid: a.id,
-      wpp: a.wpp||'', tipo: a.tipo||'', comissao: a.comissao||0
+      wpp: a.wpp||'', tipo: a.tipo||''
     }));
     migrarExtraAjudantes();
   }catch(e){ console.error('Erro ajudantes:', e); }
@@ -7374,9 +7387,9 @@ function rAjudantes(){
   el.innerHTML = lista.map((aj,i)=>{
     const saldo = saldoAjudante(aj);
     const dias = diasAjudanteMes(aj);
-    const valorTxt = aj.tipo==='comissao'
-      ? `Comissão de ${aj.comissao||0}% por serviço`
-      : `Diária de ${R$(aj.valor_dia)}`;
+    const valorTxt = +aj.valor_dia > 0
+      ? `Diária padrão de ${R$(aj.valor_dia)}`
+      : 'Diária a definir — toque em Editar';
     return `
     <div class="srv-card">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px">
@@ -7392,7 +7405,7 @@ function rAjudantes(){
       </div>
       <div class="srv-card-actions">
         <button class="btn btn-grn btn-sm" onclick="pagarAjudante(${i})" ${saldo>0?'':'disabled style="opacity:.45"'}>Pagar</button>
-        <button class="btn btn-gho btn-sm" onclick="lancarDiariaManual(${i})">+ Diária hoje</button>
+        <button class="btn btn-gho btn-sm" onclick="lancarDiariaManual(${i})">+ Diária</button>
         <button class="btn btn-gho btn-sm" onclick="whatsAjudante(${i})">WhatsApp</button>
         <button class="btn btn-gho btn-sm" onclick="editarAjudante(${i})">Editar</button>
         <button class="btn btn-del btn-sm srv-danger-action" onclick="deletarAjudante(${i})">Excluir</button>
@@ -7401,18 +7414,10 @@ function rAjudantes(){
   }).join('');
 }
 
-function toggleTipoAjudante(){
-  const tipo = document.getElementById('aj-tipo').value;
-  document.getElementById('aj-valor-dia-box').style.display = tipo==='diaria' ? '' : 'none';
-  document.getElementById('aj-comissao-box').style.display = tipo==='comissao' ? '' : 'none';
-}
-
 function abrirNovoAjudante(){
   document.getElementById('aj-edit-idx').value = -1;
   document.getElementById('m-ajudante-titulo').childNodes[0].textContent = ' Novo ajudante ';
-  clr('aj-nome','aj-wpp','aj-valor-dia','aj-comissao');
-  document.getElementById('aj-tipo').value = 'diaria';
-  toggleTipoAjudante();
+  clr('aj-nome','aj-wpp','aj-valor-dia');
   abre('m-ajudante');
 }
 
@@ -7423,29 +7428,23 @@ function editarAjudante(i){
   document.getElementById('m-ajudante-titulo').childNodes[0].textContent = ' Editar ajudante ';
   document.getElementById('aj-nome').value = aj.nome||'';
   document.getElementById('aj-wpp').value = aj.wpp||'';
-  document.getElementById('aj-tipo').value = aj.tipo||'diaria';
   document.getElementById('aj-valor-dia').value = aj.valor_dia||'';
-  document.getElementById('aj-comissao').value = aj.comissao||'';
-  toggleTipoAjudante();
   abre('m-ajudante');
 }
 
 async function salvarAjudante(){
   const nome = document.getElementById('aj-nome').value.trim();
   const wpp = document.getElementById('aj-wpp').value.trim();
-  const tipo = document.getElementById('aj-tipo').value;
   const valorDia = parseFloat(document.getElementById('aj-valor-dia').value)||0;
-  const comissao = parseFloat(document.getElementById('aj-comissao').value)||0;
   if(!nome) return toast('Digite o nome do ajudante');
-  if(tipo==='diaria' && !valorDia) return toast('Digite o valor da diária');
-  if(tipo==='comissao' && !comissao) return toast('Digite a comissão em %');
+  if(!valorDia) return toast('Digite o valor da diária padrão');
 
   const idx = parseInt(document.getElementById('aj-edit-idx').value);
-  const aj = { nome, wpp, tipo, comissao, valor_dia: tipo==='diaria' ? valorDia : 0, ativo: true };
+  const aj = { nome, wpp, tipo: 'diaria', valor_dia: valorDia, ativo: true };
   if(idx >= 0) aj._dbid = D.ajudantes[idx]._dbid;
 
   const payload = { user_id: USER_ID, nome, valor_dia: aj.valor_dia, ativo: true,
-                    wpp: wpp||null, tipo, comissao };
+                    wpp: wpp||null, tipo: 'diaria', comissao: 0 };
   const gravar = pl => aj._dbid
     ? SUPA.from('ajudantes').update(pl).eq('id', aj._dbid).eq('user_id', USER_ID)
     : SUPA.from('ajudantes').insert(pl);
@@ -7483,18 +7482,12 @@ function atualizarSeletorAjudante(){
   const ativo = !!D.perfil.modulos?.ajudantes && (D.ajudantes||[]).length > 0;
   box.style.display = ativo ? '' : 'none';
   sel.innerHTML = '<option value="">Sem ajudante</option>' + (D.ajudantes||[]).map((aj,i)=>
-    `<option value="${i}">${htmlSafe(aj.nome)} — ${aj.tipo==='comissao' ? (aj.comissao||0)+'% de comissão' : R$(aj.valor_dia)+'/dia'}</option>`).join('');
+    `<option value="${i}">${htmlSafe(aj.nome)} — ${R$(aj.valor_dia)}/dia</option>`).join('');
 }
 
-async function lancarDiariaAjudante(aj, srv){
-  let val = 0;
-  if(aj.tipo==='comissao'){
-    val = (+srv.val||0) * (aj.comissao||0) / 100;
-    if(!val){ toast('Comissão de ' + aj.nome + ' não lançada: serviço sem valor.'); return; }
-  } else {
-    val = +aj.valor_dia||0;
-    if(!val) return;
-  }
+async function lancarDiariaAjudante(aj, srv, valorEditado){
+  const val = valorEditado != null ? +valorEditado||0 : +aj.valor_dia||0;
+  if(!val){ toast('Defina o valor da diária de ' + aj.nome + ' em Editar.'); return false; }
   const desp = {
     nm: prefixoDiaria(aj) + (srv.cli ? ' · ' + srv.cli : ''),
     cat: 'Mão de obra', val, dt: srv.dt || hj(), pag: 'A pagar',
@@ -7504,16 +7497,31 @@ async function lancarDiariaAjudante(aj, srv){
   if(sd) desp._dbid = sd.id;
   D.despesas.unshift(desp);
   rAjudantes();
+  return true;
 }
 
-async function lancarDiariaManual(i){
+function lancarDiariaManual(i){
   const aj = D.ajudantes[i];
   if(!aj) return;
-  if(aj.tipo==='comissao') return toast('Comissão é lançada ao agendar o serviço com valor.');
-  if(!confirm('Lançar diária de ' + R$(aj.valor_dia) + ' para ' + aj.nome + ' hoje?')) return;
-  await lancarDiariaAjudante(aj, { dt: hj(), cli: '', val: 0 });
+  document.getElementById('dia-aj-idx').value = i;
+  document.getElementById('dia-aj-nome').textContent = aj.nome;
+  document.getElementById('dia-valor').value = aj.valor_dia||'';
+  document.getElementById('dia-data').value = hj();
+  abre('m-diaria');
+}
+
+async function confirmarLancarDiaria(){
+  const i = parseInt(document.getElementById('dia-aj-idx').value);
+  const aj = D.ajudantes[i];
+  if(!aj) return;
+  const valor = parseFloat(document.getElementById('dia-valor').value)||0;
+  const data = document.getElementById('dia-data').value || hj();
+  if(!valor) return toast('Digite o valor da diária');
+  const ok = await lancarDiariaAjudante(aj, { dt: data, cli: '' }, valor);
+  if(!ok) return;
+  fecha('m-diaria');
   rDespesas();
-  toast('Diária lançada para ' + aj.nome);
+  toast('Diária de ' + R$(valor) + ' lançada para ' + aj.nome);
 }
 
 function whatsAjudante(i, msgPronta){
