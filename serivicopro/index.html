@@ -3,7 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#080b12">
+<meta name="theme-color" id="meta-theme-color" content="#080b12">
+<script>
+/* Luz ambiente: claro de dia (6h-18h), escuro a noite; preferencia travada em localStorage (sp_tema) */
+(function(){
+  var pref='auto';
+  try{ pref=localStorage.getItem('sp_tema')||'auto'; }catch(e){}
+  if(['auto','claro','escuro'].indexOf(pref)<0) pref='auto';
+  var h=new Date().getHours();
+  var tema = pref==='auto' ? ((h>=6&&h<18)?'claro':'escuro') : pref;
+  document.documentElement.dataset.tema=tema;
+  document.documentElement.dataset.temaPref=pref;
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -833,6 +845,172 @@ input:checked+.slider:before{transform:translateX(21px)}
 #data-hoje::first-letter{text-transform:uppercase}
 #m-agenda-dia{align-items:flex-end;padding:0}
 #m-agenda-dia .modal{width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+
+/* ════════════════════════════════════════════════════════════
+   SEIS PRINCIPIOS (adaptados do reel @oelderlucas)
+   1 Hierarquia · 2 Grade de 8 · 3 Escala de fonte enxuta
+   4 Fundo ambiente de ponta a ponta · 5 Vidro em camadas
+   6 Luz ambiente (claro de dia, escuro a noite, com trava)
+   Ajuste 2026-12-30: cards de volta ao tamanho compacto de antes
+   (feedback do Andryel); fundo, cores, vidro e tema ficam.
+   ════════════════════════════════════════════════════════════ */
+:root{
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:40px;--s6:48px;
+  --fs-12:.75rem;--fs-13:.8125rem;--fs-15:.9375rem;--fs-17:1.0625rem;
+  --fs-20:1.25rem;--fs-28:1.75rem;
+  --vidro:linear-gradient(160deg,rgba(255,107,26,.14),rgba(13,18,32,.72) 48%,rgba(34,211,238,.10));
+  --vidro-borda:rgba(148,163,184,.28);
+  --vidro-num:rgba(255,255,255,.05);
+}
+/* corpo no tamanho original; a escala nova vale so pros rotulos */
+/* 2 · Grade de 8: espacamentos em multiplos de 8 nas telas principais */
+.main{padding:28px 32px}
+.topbar{margin-bottom:24px;gap:12px}
+.stats{gap:12px;margin-bottom:20px}
+.dash-hero{padding:4px 2px 2px;margin-bottom:12px}
+.dash-hoje{margin-bottom:14px;padding:18px}
+.dash-dinheiro,.dash-assistente,.dash-historico{margin-bottom:14px;padding:16px}
+.dash-hoje-actions{gap:8px;margin-top:14px}
+.dinheiro-grid{gap:10px;margin-top:14px}
+.dinheiro-num{padding:10px 12px}
+.dinheiro-bar{height:10px;margin-top:12px}
+.dinheiro-rodape{margin-top:14px;gap:6px 14px}
+.assistente-acao{gap:12px;padding:12px 0}
+.assistente-btns{gap:8px;margin-top:9px}
+.agenda-grid{gap:3px;padding:10px}
+.agenda-day{min-height:44px}
+.btn{min-height:42px;padding:10px 17px;gap:6px}
+.btn-sm{min-height:36px;padding:7px 12px}
+.sc{padding:16px 15px 13px}
+.ph{padding:13px 18px 12px}
+@media(max-width:900px){
+  .main{padding:14px 12px 96px}
+  .dash-hoje{padding:16px 15px}
+  .dash-dinheiro,.dash-assistente,.dash-historico{padding:16px}
+}
+@media(max-width:760px){.main{padding-bottom:118px}}
+/* 3 · Escala de fonte enxuta: 12/13/15/17/20/28, nada miudo */
+.pg-title{font-size:1.85rem}
+.dash-hero .pg-title{font-size:2rem}
+.dash-hero .pg-sub{font-size:.92rem}
+.dash-hoje-main{font-size:1.32rem}
+.dash-hoje-sub{font-size:.92rem}
+.assistente-brief{font-size:1.02rem}
+.assistente-msg{font-size:.88rem}
+.dash-hoje-kicker,.assistente-kicker,.dinheiro-kicker{font-size:.72rem}
+.dinheiro-meta{font-size:.9rem}
+.dinheiro-num small{font-size:.68rem}
+.dinheiro-num strong{font-size:1.05rem;font-family:var(--mono);letter-spacing:-.03em;white-space:nowrap}
+.dinheiro-rodape{font-size:.88rem}
+.sc-lbl,.fl,.badge,.agenda-weekday,.nav-sec{font-size:var(--fs-12)}
+.sc-hint,.srv-tipo,.srv-meta,.rec-sub,.client-sub,.orc-sub,.expense-sub,.ts{font-size:var(--fs-13)}
+.btn{font-size:.9rem} .btn-sm{font-size:.8rem}
+.nb{font-size:var(--fs-15)} .tl{font-size:var(--fs-15)}
+.agenda-month{font-size:1.12rem}
+.mb,.mb-add{font-size:var(--fs-12)}
+.mob-more-btn{font-size:var(--fs-13)}
+@media(max-width:560px){.dinheiro-grid{gap:7px}.dinheiro-num{padding:9px}.dinheiro-num strong{font-size:.92rem}}
+@media(max-width:900px){.dash-hero .pg-title{font-size:1.7rem}.dash-hoje-main{font-size:1.18rem}}
+/* 1 · Hierarquia: o numero que importa domina, o resto recua */
+.dinheiro-valor{font-family:var(--mono);font-size:2rem;font-weight:800;letter-spacing:-.03em;line-height:1.15;white-space:nowrap}
+.dinheiro-pct{font-size:1.3rem;opacity:.9;position:absolute;top:0;right:0;z-index:1}
+.assistente-valor{letter-spacing:-.03em}
+.dinheiro-num small{letter-spacing:.01em;white-space:nowrap}
+.dinheiro-top>div:first-child{flex:1 1 auto}
+@media(max-width:560px){.dinheiro-valor{font-size:1.65rem}}
+.agenda-day.selected.today .agenda-day-number{background:linear-gradient(135deg,var(--org),#f04e12);color:#fff;box-shadow:0 6px 16px rgba(255,107,26,.4)}
+/* 4+5 · Fundo ambiente de ponta a ponta atras do placar + vidro */
+.dash-dinheiro{position:relative;background:var(--vidro);border:1px solid var(--vidro-borda);
+  backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+  box-shadow:var(--shd),inset 0 1px 0 rgba(255,255,255,.12)}
+.dash-dinheiro::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(420px 220px at 88% -20%,rgba(255,107,26,.38),transparent 62%),
+    radial-gradient(380px 220px at -10% 115%,rgba(34,211,238,.26),transparent 60%),
+    linear-gradient(rgba(148,163,184,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(148,163,184,.06) 1px,transparent 1px);
+  background-size:auto,auto,24px 24px,24px 24px}
+.dash-dinheiro>*{position:relative;z-index:1}
+.dinheiro-num{background:var(--vidro-num);border:1px solid var(--vidro-borda);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.dash-hoje,.dash-assistente{
+  backdrop-filter:blur(12px) saturate(130%);-webkit-backdrop-filter:blur(12px) saturate(130%);
+  box-shadow:var(--shd),inset 0 1px 0 rgba(255,255,255,.10)}
+.dash-assistente{background:linear-gradient(165deg,rgba(34,211,238,.08),rgba(13,18,32,.78) 55%)}
+/* 6 · Luz ambiente: modo claro tecnologico (frio, nao editorial) */
+html[data-tema="claro"]{
+  color-scheme:light;
+  --bg:#e9eef5;--sur:#ffffff;--sur2:#e2e8f2;--bor:#c3cfdf;
+  --brn:#0b1220;--brn2:#334155;
+  --org:#ea580c;--org2:#c2410c;--org-bg:rgba(234,88,12,.10);
+  --grn:#047857;--grn-bg:rgba(4,120,87,.10);
+  --red:#b91c1c;--red-bg:rgba(185,28,28,.09);
+  --blu:#0369a1;--blu-bg:rgba(3,105,161,.10);
+  --pur:#6d28d9;--pur-bg:rgba(109,40,217,.10);
+  --txt:#1e293b;--mut:#475569;
+  --shd:0 8px 24px rgba(15,23,42,.10);--shd2:0 14px 36px rgba(15,23,42,.16);
+  --vidro:linear-gradient(160deg,rgba(234,88,12,.14),rgba(255,255,255,.78) 48%,rgba(3,105,161,.10));
+  --vidro-borda:rgba(100,116,139,.35);
+  --vidro-num:rgba(255,255,255,.55);
+}
+html[data-tema="claro"] body{
+  background:
+    linear-gradient(rgba(100,116,139,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(100,116,139,.10) 1px,transparent 1px),
+    radial-gradient(900px 420px at 85% -10%,rgba(234,88,12,.14),transparent 60%),
+    radial-gradient(700px 380px at -10% 0%,rgba(3,105,161,.12),transparent 55%),
+    var(--bg);
+  background-size:24px 24px,24px 24px,auto,auto,auto;background-attachment:fixed}
+html[data-tema="claro"] ::-webkit-scrollbar-thumb{background:#aebdd2;border-color:var(--bg)}
+html[data-tema="claro"] .sc,html[data-tema="claro"] .panel,html[data-tema="claro"] .tw,
+html[data-tema="claro"] .srv-card,html[data-tema="claro"] .rec-card,html[data-tema="claro"] .client-card,
+html[data-tema="claro"] .orc-card,html[data-tema="claro"] .expense-card,html[data-tema="claro"] .cfg-sec,
+html[data-tema="claro"] .dash-status-card,html[data-tema="claro"] .notif-shell{
+  background:linear-gradient(180deg,#ffffff,#f2f6fb)}
+html[data-tema="claro"] .dash-dinheiro{background:var(--vidro)}
+html[data-tema="claro"] .dash-hoje{
+  background:linear-gradient(135deg,rgba(234,88,12,.16),rgba(255,255,255,.88) 58%)}
+html[data-tema="claro"] .dash-assistente{
+  background:linear-gradient(165deg,rgba(3,105,161,.10),rgba(255,255,255,.85) 55%)}
+html[data-tema="claro"] .fi,html[data-tema="claro"] .fs,html[data-tema="claro"] .search-inp{
+  background:#ffffff;color:var(--txt)}
+html[data-tema="claro"] .fi::placeholder,html[data-tema="claro"] .search-inp::placeholder{color:#7c8aa0}
+html[data-tema="claro"] select.fi option,html[data-tema="claro"] select.fs option{background:#fff;color:var(--txt)}
+html[data-tema="claro"] input[type="date"].fi,html[data-tema="claro"] input[type="time"].fi,
+html[data-tema="claro"] input[type="month"].fi{color-scheme:light}
+html[data-tema="claro"] .modal,html[data-tema="claro"] .welcome-box{
+  background:linear-gradient(180deg,#ffffff,#f2f6fb)}
+html[data-tema="claro"] .overlay{background:rgba(15,23,42,.45)}
+html[data-tema="claro"] .welcome-overlay{background:rgba(15,23,42,.55)}
+html[data-tema="claro"] .xbtn{background:rgba(100,116,139,.14)}
+html[data-tema="claro"] .signature-preview{background:#fff}
+html[data-tema="claro"] .btn-brn:hover{background:#dbe4f0}
+html[data-tema="claro"] .btn-grn{background:#047857}
+html[data-tema="claro"] .switch .slider{background:#b6c3d6}
+html[data-tema="claro"] .cb:not(.now){background:#c3cfdf;opacity:1}
+html[data-tema="claro"] .orc-next{color:#065f46}
+html[data-tema="claro"] .dinheiro-rodape strong{color:#b45309}
+html[data-tema="claro"] .agenda-weekday{color:#64748b}
+html[data-tema="claro"] .agenda-day.today .agenda-day-number{
+  background:rgba(3,105,161,.14);box-shadow:inset 0 0 0 1.5px rgba(3,105,161,.55)}
+html[data-tema="claro"] .notif-ico .ico{color:var(--brn)}
+html[data-tema="claro"] [style*="background:#fff"],html[data-tema="claro"] [style*="background: #fff"],
+html[data-tema="claro"] [style*="background:#ffffff"],html[data-tema="claro"] [style*="background:#fff7ed"],
+html[data-tema="claro"] [style*="background:#f5f0e8"],html[data-tema="claro"] [style*="background:#fafafa"],
+html[data-tema="claro"] [style*="background:#f7f7f8"],html[data-tema="claro"] [style*="background:#f4f4f5"]{
+  background:#ffffff!important}
+html[data-tema="claro"] [style*="linear-gradient(135deg,#fff"],
+html[data-tema="claro"] [style*="linear-gradient(180deg,#fff"],
+html[data-tema="claro"] [style*="linear-gradient(135deg, #fff"]{
+  background:linear-gradient(180deg,#ffffff,#f2f6fb)!important}
+@media(max-width:900px){
+  html[data-tema="claro"] .mob-bar{background:rgba(255,255,255,.96)}
+  html[data-tema="claro"] .mb{color:#5b6b82}
+  html[data-tema="claro"] .mb.on{color:var(--org2)}
+  html[data-tema="claro"] .mb-add-circle{border-color:#eef2f7}
+  html[data-tema="claro"] .mob-more-menu{background:#ffffff!important}
+  html[data-tema="claro"] .mob-more-btn{background:rgba(100,116,139,.12);color:var(--mut)}
+}
 </style>
 </head>
 <body>
@@ -1098,6 +1276,7 @@ input:checked+.slider:before{transform:translateX(21px)}
           <div class="pg-sub" id="data-hoje">Sua agenda e seus números, em um só lugar.</div>
         </div>
         <div class="tb-right dash-actions">
+          <button class="btn btn-gho" id="btn-tema" onclick="alternarTema()" title="Tema: automático segue o dia e a noite. Toque para travar em claro ou escuro."><span data-ico="sun" id="tema-ico"></span><span id="tema-label">Automático</span></button>
           <button class="btn btn-gho" id="btn-ocultar" onclick="toggleOcultar()" title="Ocultar valores"><span data-ico="eye"></span>Ocultar</button>
           <button class="btn btn-org" onclick="abreSrv()">+ Novo Serviço</button>
         </div>
@@ -2268,6 +2447,8 @@ const ICONS = {
   menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
   sliders:'<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/>',
   'file-text':'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/>',
   star:'<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>'
 };
 
@@ -2283,6 +2464,34 @@ function hydrateIcons(root){
     el.dataset.icoHydrated = name;
   });
 }
+
+/* Luz ambiente: automatico = claro das 6h as 18h, escuro a noite.
+   Toque no botao trava em claro, depois escuro, depois volta ao automatico. */
+function temaPreferido(){
+  try{ const p=localStorage.getItem('sp_tema'); if(['auto','claro','escuro'].includes(p)) return p; }catch(e){}
+  return 'auto';
+}
+function aplicarTema(){
+  const pref=temaPreferido();
+  const h=new Date().getHours();
+  const tema = pref==='auto' ? ((h>=6&&h<18)?'claro':'escuro') : pref;
+  document.documentElement.dataset.tema=tema;
+  document.documentElement.dataset.temaPref=pref;
+  const meta=document.getElementById('meta-theme-color');
+  if(meta) meta.setAttribute('content', tema==='claro' ? '#e9eef5' : '#080b12');
+  const label=document.getElementById('tema-label');
+  if(label) label.textContent = pref==='auto' ? 'Automático' : (pref==='claro' ? 'Claro' : 'Escuro');
+  const ico=document.getElementById('tema-ico');
+  if(ico){ ico.setAttribute('data-ico', tema==='claro' ? 'sun' : 'moon'); ico.dataset.icoHydrated=''; hydrateIcons(ico.parentElement||document); }
+}
+function alternarTema(){
+  const ordem=['auto','claro','escuro'];
+  const prox=ordem[(ordem.indexOf(temaPreferido())+1)%ordem.length];
+  try{ localStorage.setItem('sp_tema',prox); }catch(e){}
+  aplicarTema();
+}
+aplicarTema();
+setInterval(aplicarTema,60000); /* vira sozinho ao cruzar 6h/18h com o app aberto */
 
 // ══════════════════════════════════════════
 // SERVICE WORKER + DETECÇÃO DE ATUALIZAÇÃO
