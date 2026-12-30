@@ -1,4 +1,4 @@
-const CACHE = 'autonomopro-v36';
+const CACHE = 'autonomopro-v37';
 const FILES = [
   './index.html',
   './orcamento.html',
@@ -6,7 +6,8 @@ const FILES = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './badge-96.png'
+  './badge-96.png',
+  './login-arte.svg'
 ];
 
 const NOTIF_ICON = './icon-192.png';
