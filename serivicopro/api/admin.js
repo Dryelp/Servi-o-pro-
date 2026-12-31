@@ -2,7 +2,7 @@
 // GET /api/admin?cliente=<id> — detalhe de um cliente (somente dono).
 // Segurança: valida token e e-mail do dono ANTES de ler qualquer dado.
 // service_role só no servidor. Sem WhatsApp/CNPJ/endereço.
-import { usuarioDoToken, json } from './_asaas.js';
+import { usuarioDoToken, json, asaasFetch } from './_asaas.js';
 const EMAIL_DONO = 'andryelp09@gmail.com';
 const base = () => (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
 function headers() {
@@ -41,16 +41,48 @@ export function agregar(perfis, ativos30d, hoje = new Date()) {
   }
   return { totalCadastros: perfis.length, ativos30d, pagantesPro: pagantes, free, vencidosPendentes: vencidos, novos7d: novos7, novos30d: novos30, cancelamentos: null, churn: null };
 }
-export function saudeFinanceira(servicos, clientesCount, hoje = new Date()) {
-  const mes = hoje.toISOString().slice(0, 7), hojeISO = hoje.toISOString().slice(0, 10);
-  let feitos = 0, recebidoMes = 0, recebidoTotal = 0, aReceber = 0, atrasado = 0;
-  for (const s of servicos || []) {
-    const val = Number(s.val) || 0, dt = (s.dt || '').slice(0, 10);
-    if (s.sts_srv === 'Realizado') feitos++;
-    if (s.sts_pag === 'Pago') { recebidoTotal += val; if (dt.startsWith(mes)) recebidoMes += val; }
-    if (s.sts_pag === 'Pendente') { aReceber += val; if (dt && dt < hojeISO) atrasado += val; }
+// Saúde do cliente COMO PAGADOR do AutônomoPro (não do negócio dele).
+// cobrancas: pagamentos do Asaas da assinatura (ou null se indisponível).
+export function saudePagador(perfil, assinatura, cobrancas, hoje = new Date()) {
+  const hojeISO = hoje.toISOString().slice(0, 10);
+  const temAssinatura = !!(perfil.asaas_subscription_id || assinatura);
+  const lista = Array.isArray(cobrancas) ? [...cobrancas] : null;
+  const ordenadas = lista ? lista.sort((a,b)=>String(b.dueDate||b.dateCreated||'').localeCompare(String(a.dueDate||a.dateCreated||''))) : null;
+  const ultima = ordenadas?.[0] || null;
+  const pagas = ordenadas ? ordenadas.filter(c=>['RECEIVED','CONFIRMED','RECEIVED_IN_CASH'].includes(c.status)) : null;
+  const ultimoPagamento = pagas?.length ? [...pagas].sort((a,b)=>String(b.paymentDate||b.confirmedDate||b.dueDate||'').localeCompare(String(a.paymentDate||a.confirmedDate||a.dueDate||'')))[0] : null;
+  const atrasadas = ordenadas ? ordenadas.filter(c=>c.status==='OVERDUE') : null;
+  let status;
+  if (!temAssinatura && perfil.plano !== 'pro') status = 'free';
+  else if (atrasadas?.length) status = 'atrasado';
+  else if (statusPlano(perfil, hoje) === 'vencido') status = 'vencido';
+  else if (perfil.plano === 'pro') status = 'em_dia';
+  else status = 'free';
+  const cob = c => c ? { valor: c.value ?? null, vencimento: c.dueDate || null, status: c.status || null, pagoEm: c.paymentDate || c.confirmedDate || null } : null;
+  return {
+    status,
+    temAssinatura,
+    assinaturaStatus: assinatura?.status || null,
+    proximaRenovacao: assinatura?.nextDueDate || (perfil.plano_expira || '').slice(0,10) || null,
+    ultimaCobranca: cob(ultima),
+    ultimoPagamento: cob(ultimoPagamento),
+    atrasos: atrasadas ? { quantidade: atrasadas.length, valor: atrasadas.reduce((t,c)=>t+(Number(c.value)||0),0) } : null,
+    cobrancasDisponiveis: !!lista,
+  };
+}
+async function pagadorAsaas(perfil) {
+  if (!perfil.asaas_subscription_id) return saudePagador(perfil, null, null);
+  if (!process.env.ASAAS_API_KEY) return saudePagador(perfil, null, null);
+  try {
+    const [assinatura, pagamentos] = await Promise.all([
+      asaasFetch(`/subscriptions/${encodeURIComponent(perfil.asaas_subscription_id)}`),
+      asaasFetch(`/payments?subscription=${encodeURIComponent(perfil.asaas_subscription_id)}&limit=100`),
+    ]);
+    return saudePagador(perfil, assinatura, pagamentos?.data || []);
+  } catch (e) {
+    console.error('api/admin asaas:', e.message);
+    return saudePagador(perfil, null, null);
   }
-  return { servicosFeitos: feitos, servicosTotal: (servicos || []).length, recebidoMes, recebidoTotal, aReceber, atrasado, clientes: clientesCount };
 }
 async function dono(req, res) {
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -70,18 +102,11 @@ export default async function handler(req, res) {
     const emails = await emailsAuth();
     if (clienteId) {
       if (!/^[0-9a-f-]{36}$/i.test(clienteId)) return json(res, 400, { erro: 'Cliente inválido' });
-      const perfis = await ler(`profiles?select=id,nome,plano,plano_expira,created_at&id=eq.${clienteId}&limit=1`);
+      const perfis = await ler(`profiles?select=id,nome,plano,plano_expira,created_at,asaas_customer_id,asaas_subscription_id&id=eq.${clienteId}&limit=1`);
       if (!perfis.length) return json(res, 404, { erro: 'Cliente não encontrado' });
       const p = perfis[0], auth = emails.get(p.id) || {};
-      let saude = null;
-      try {
-        const [srvs, clis] = await Promise.all([
-          ler(`servicos?select=dt,val,sts_srv,sts_pag&user_id=eq.${clienteId}&limit=5000`),
-          ler(`clientes?select=id&user_id=eq.${clienteId}&limit=5000`),
-        ]);
-        saude = saudeFinanceira(srvs, clis.length);
-      } catch { saude = null; }
-      return json(res, 200, { cliente: { id: p.id, nome: p.nome || null, email: auth.email || null, adesao: p.created_at || auth.criado || null, plano: p.plano || 'free', status: statusPlano(p), vencimento: p.plano_expira || null, saude } });
+      const pagador = await pagadorAsaas(p);
+      return json(res, 200, { cliente: { id: p.id, nome: p.nome || null, email: auth.email || null, adesao: p.created_at || auth.criado || null, plano: p.plano || 'free', status: statusPlano(p), vencimento: p.plano_expira || null, pagador } });
     }
     const perfis = await ler('profiles?select=id,nome,plano,plano_expira,created_at&order=created_at.desc&limit=1000');
     let ativos30d = null;
