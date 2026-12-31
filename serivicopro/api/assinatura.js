@@ -52,7 +52,7 @@ export default async function handler(req, res) {
     // 2) Assinatura mensal. billingType UNDEFINED deixa o cliente escolher
     //    Pix, cartão ou boleto na página do Asaas; a primeira cobrança
     //    também gera Pix para pagar dentro do app (passo 3).
-    let assinaturaId = perfil.assinatura_id || null;
+    let assinaturaId = perfil.asaas_subscription_id || null;
     let assinatura = null;
     if (assinaturaId) {
       assinatura = await asaasFetch(`/subscriptions/${assinaturaId}`).catch(() => null);
@@ -79,7 +79,7 @@ export default async function handler(req, res) {
 
     await atualizarPerfil(user.id, {
       asaas_customer_id: customerId,
-      assinatura_id: assinaturaId,
+      asaas_subscription_id: assinaturaId,
     });
 
     // 3) Primeira cobrança pendente: link externo + Pix dentro do app.

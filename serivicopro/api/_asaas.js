@@ -65,7 +65,7 @@ export async function usuarioDoToken(token) {
 
 export async function lerPerfil(filtro) {
   const res = await fetch(
-    `${supaBase()}/rest/v1/profiles?${filtro}&select=id,nome,wpp,cnpj,plano,plano_expira,asaas_customer_id,assinatura_id`,
+    `${supaBase()}/rest/v1/profiles?${filtro}&select=id,nome,wpp,cnpj,plano,plano_expira,asaas_customer_id,asaas_subscription_id`,
     { headers: supaHeaders(true) }
   );
   if (!res.ok) throw await erroSupa(res, 'ler perfil');
