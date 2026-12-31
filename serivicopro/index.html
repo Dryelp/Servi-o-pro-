@@ -2660,6 +2660,16 @@ window.onload = async () => {
     return;
   }
 
+  // Intenção vinda da página de vendas (/vendas -> /?assinar=1):
+  // guarda na sessão do aparelho e limpa a URL. Sobrevive ao vai-e-vem
+  // do login Google; é consumida uma única vez em iniciarApp().
+  try{
+    if(new URLSearchParams(window.location.search).get('assinar') === '1'){
+      sessionStorage.setItem('sp_intencao_assinar','1');
+      history.replaceState(null,'',window.location.pathname);
+    }
+  }catch(e){}
+
   // Verificar sessao Supabase
   const { data: { session } } = await SUPA.auth.getSession();
   if(session){
@@ -3168,6 +3178,7 @@ function iniciarApp(){
   verificarMigracao();
   verificarOnboarding();
   verificarPendenciaAssinatura();
+  consumirIntencaoAssinar();
   carregarProdutos();
   carregarMateriais();
   carregarAjudantes();
@@ -7786,6 +7797,27 @@ function confirmarCpfCheckout(){
   if(digitos.length !== 11 && digitos.length !== 14){ toast('Confira o CPF ou CNPJ'); return; }
   fecha('m-cpf-checkout');
   assinarPro(digitos);
+}
+
+// Veio de /vendas clicando em Assinar agora: após login/cadastro abre o
+// upgrade uma única vez. Não gera cobrança sozinho — o pagamento só começa
+// no clique em "Quero ser Pro" e termina no clique final dele no Pix/cartão.
+let _intencaoAssinarConsumida = false;
+function consumirIntencaoAssinar(){
+  if(_intencaoAssinarConsumida) return;
+  let intencao = null;
+  try{ intencao = sessionStorage.getItem('sp_intencao_assinar'); }catch(e){}
+  if(intencao !== '1') return;
+  _intencaoAssinarConsumida = true;
+  try{ sessionStorage.removeItem('sp_intencao_assinar'); }catch(e){}
+  if(isPro()) return; // já é Pro: nada a vender, sem modal
+  if(estadoAssinatura() === 'pendente') return; // modal de pendência já cuida
+  setTimeout(function(){
+    const msg = document.getElementById('upgrade-msg');
+    if(msg) msg.textContent = 'Você veio da página de vendas. Confirme para assinar o Pro no Pix ou cartão — nada é cobrado sem o seu clique final no pagamento.';
+    const el = document.getElementById('m-upgrade');
+    if(el) el.classList.add('open');
+  }, 600);
 }
 
 async function assinarPro(cpfCnpj){
