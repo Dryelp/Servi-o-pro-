@@ -86,6 +86,8 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .btn-ok{background:var(--grn-bg);color:var(--grn);border:1px solid rgba(26,107,60,.2)}
 .btn-del{background:var(--red-bg);color:var(--red);border:1px solid rgba(184,50,50,.15)}
 .btn .ico{width:16px;height:16px;flex:none}
+.campo-erro{display:block;margin-top:5px;font-size:.76rem;line-height:1.35;color:var(--red)}
+.fi[aria-invalid="true"]{border-color:var(--red)!important}
 .btn:active{transform:scale(.98);opacity:.88;transition-duration:.05s}
 .btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .btn[aria-busy="true"]{opacity:.72;pointer-events:none}
@@ -8433,6 +8435,41 @@ document.addEventListener('click',function(e){
   btn.setAttribute('aria-busy','true');
   setTimeout(()=>{ if(!btn.disabled) btn.removeAttribute('aria-busy'); },700);
 },true);
+
+// Validacao ao sair do campo + entrada flexivel: normaliza telefone,
+// CPF/CNPJ e e-mail; se estiver incompleto avisa, nunca adivinha.
+function _erroCampo(inp,msg){
+  let erro=document.getElementById(inp.id+'-erro');
+  if(!erro){ erro=document.createElement('span'); erro.id=inp.id+'-erro'; erro.className='campo-erro'; erro.setAttribute('role','alert'); inp.insertAdjacentElement('afterend',erro); }
+  erro.textContent=msg||''; erro.style.display=msg?'block':'none';
+  if(msg){ inp.setAttribute('aria-invalid','true'); inp.setAttribute('aria-describedby',erro.id); }
+  else { inp.removeAttribute('aria-invalid'); inp.removeAttribute('aria-describedby'); }
+}
+function _fmtTelefone(d){ return d.length===11 ? '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7) : '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6); }
+function _fmtDocumento(d){ return d.length===11 ? d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9) : d.slice(0,2)+'.'+d.slice(2,5)+'.'+d.slice(5,8)+'/'+d.slice(8,12)+'-'+d.slice(12); }
+function validarCampoFlexivel(inp){
+  if(!inp || !inp.id) return;
+  const id=inp.id, valor=(inp.value||'').trim();
+  if(!valor){ _erroCampo(inp,''); return; }
+  if(/wpp/.test(id)){
+    let d=valor.replace(/\D/g,'');
+    if((d.length===12||d.length===13) && d.startsWith('55')) d=d.slice(2);
+    if(d.length===10||d.length===11){ inp.value=_fmtTelefone(d); _erroCampo(inp,''); }
+    else _erroCampo(inp,'WhatsApp incompleto. Exemplo: (11) 99999-9999');
+  } else if(/cnpj|cpf/.test(id)){
+    const d=valor.replace(/\D/g,'');
+    const soCnpj=/cnpj/.test(id) && !/cpf/.test(id);
+    if((soCnpj && d.length===14) || (!soCnpj && (d.length===11||d.length===14))){ inp.value=_fmtDocumento(d); _erroCampo(inp,''); }
+    else _erroCampo(inp, soCnpj ? 'CNPJ incompleto. Exemplo: 00.000.000/0001-00' : 'Documento incompleto. Exemplo: 000.000.000-00');
+  } else if(/email/.test(id) || inp.type==='email'){
+    inp.value=valor;
+    _erroCampo(inp, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor) ? '' : 'E-mail incompleto. Exemplo: seu@email.com');
+  }
+}
+document.addEventListener('focusout',function(e){
+  const inp=e.target;
+  if(inp && inp.matches && inp.matches('input.fi')) validarCampoFlexivel(inp);
+});
 function toast(msg, dur){
   const el = document.getElementById('toast');
   el.textContent = msg;
