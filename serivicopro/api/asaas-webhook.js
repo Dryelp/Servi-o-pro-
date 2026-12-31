@@ -14,7 +14,7 @@
 //     o Pro vale até plano_expira e o app trata o vencimento.
 //
 // O usuário é localizado pelo externalReference (id do Supabase gravado na
-// assinatura) ou, em último caso, por assinatura_id / asaas_customer_id.
+// assinatura) ou, em último caso, por asaas_subscription_id / asaas_customer_id.
 import { timingSafeEqual } from 'node:crypto';
 import { lerPerfil, atualizarPerfil, json } from './_asaas.js';
 
@@ -42,7 +42,7 @@ export async function processarEvento(evento) {
   let perfil = null;
   if (ref) perfil = await lerPerfil(`id=eq.${encodeURIComponent(ref)}`);
   if (!perfil && assinaturaId) {
-    perfil = await lerPerfil(`assinatura_id=eq.${encodeURIComponent(assinaturaId)}`);
+    perfil = await lerPerfil(`asaas_subscription_id=eq.${encodeURIComponent(assinaturaId)}`);
   }
   if (!perfil && customerId) {
     perfil = await lerPerfil(`asaas_customer_id=eq.${encodeURIComponent(customerId)}`);
@@ -56,7 +56,7 @@ export async function processarEvento(evento) {
       await atualizarPerfil(perfil.id, {
         plano: 'pro',
         plano_expira: vencimento ? maisUmMes(vencimento) : maisUmMes(new Date().toISOString().slice(0, 10)),
-        ...(assinaturaId ? { assinatura_id: assinaturaId } : {}),
+        ...(assinaturaId ? { asaas_subscription_id: assinaturaId } : {}),
         ...(customerId ? { asaas_customer_id: customerId } : {}),
       });
       return { acao: 'pro liberado' };
