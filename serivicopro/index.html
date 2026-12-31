@@ -86,6 +86,11 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .btn-ok{background:var(--grn-bg);color:var(--grn);border:1px solid rgba(26,107,60,.2)}
 .btn-del{background:var(--red-bg);color:var(--red);border:1px solid rgba(184,50,50,.15)}
 .btn .ico{width:16px;height:16px;flex:none}
+.btn:active{transform:scale(.98);opacity:.88;transition-duration:.05s}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--org);outline-offset:2px}
+.btn[aria-busy="true"]{opacity:.72;pointer-events:none}
+.btn:disabled{cursor:wait}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* STATS */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
@@ -8416,6 +8421,18 @@ function exportarCSV(tipo){
 }
 
 let tT;
+
+// Resposta imediata: bloqueia clique duplo repetido em botoes de acao
+// sem interferir nos handlers que ja desabilitam o botao ao salvar.
+document.addEventListener('click',function(e){
+  const btn=e.target.closest && e.target.closest('.btn');
+  if(!btn || btn.disabled) return;
+  const agora=Date.now();
+  if(btn.dataset.ultimoClique && agora-(+btn.dataset.ultimoClique)<700){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+  btn.dataset.ultimoClique=agora;
+  btn.setAttribute('aria-busy','true');
+  setTimeout(()=>{ if(!btn.disabled) btn.removeAttribute('aria-busy'); },700);
+},true);
 function toast(msg, dur){
   const el = document.getElementById('toast');
   el.textContent = msg;
