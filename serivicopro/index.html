@@ -7791,9 +7791,10 @@ async function assinarPro(cpfCnpj){
   const docPerfil = (D.perfil.cnpj || '').replace(/\D/g,'');
   if(!cpfCnpj && docPerfil.length < 11){ abre('m-cpf-checkout'); return; }
   try{
+    toast('Preparando sua cobrança...');
     const { data: { session } } = await SUPA.auth.getSession();
     if(!session) return abrirWhatsAppPro();
-    toast('Gerando sua cobrança...');
+    toast('Gerando seu Pix...');
     const res = await fetch('/api/assinatura', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
