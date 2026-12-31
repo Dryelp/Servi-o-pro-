@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dados-carregando">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -1053,6 +1053,13 @@ html[data-tema="claro"] #tela-login .fi{background:rgba(140,180,255,.08);color:#
   #tela-login{padding:24px;background:rgba(3,6,12,.82)}
   #tela-login .welcome-box{height:min(844px,calc(100dvh - 48px));border-radius:24px;border:1px solid rgba(140,180,255,.22);box-shadow:0 28px 70px rgba(0,0,0,.65)}
 }
+/* Sem zeros ao abrir: valores segurados até o banco responder */
+html.dados-carregando #pg-dashboard .dash-hoje,html.dados-carregando #pg-dashboard .dash-dinheiro,html.dados-carregando #pg-dashboard .dash-assistente,html.dados-carregando #pg-dashboard .agenda-workspace,html.dados-carregando #pg-dashboard .dash-money{opacity:.12;filter:blur(7px);pointer-events:none;transition:opacity .25s ease,filter .25s ease}
+#carregando-numeros{display:none;align-items:center;gap:8px;margin:10px 0 2px;color:var(--mut);font-size:.85rem;font-weight:600}
+html.dados-carregando #carregando-numeros{display:inline-flex}
+#carregando-numeros .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(127,127,127,.35);border-top-color:var(--org);animation:spinNumeros .8s linear infinite}
+@keyframes spinNumeros{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#carregando-numeros .spin{animation:none}html.dados-carregando #pg-dashboard .dash-hoje,html.dados-carregando #pg-dashboard .dash-dinheiro,html.dados-carregando #pg-dashboard .dash-assistente,html.dados-carregando #pg-dashboard .agenda-workspace,html.dados-carregando #pg-dashboard .dash-money{transition:none}}
 </style>
 </head>
 <body>
@@ -1377,6 +1384,7 @@ html[data-tema="claro"] #tela-login .fi{background:rgba(140,180,255,.08);color:#
       </div>
     </div>
 
+    <div id="carregando-numeros" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>Carregando seus números...</div>
     <section class="dash-hoje" id="dash-hoje" aria-label="Resumo de hoje"></section>
 
     <section class="panel dash-dinheiro" id="dash-dinheiro" aria-label="Placar de dinheiro do mês"></section>
@@ -2711,6 +2719,7 @@ function mostrarInicioLogin(){
 }
 
 function mostrarTelaLogin(){
+  document.documentElement.classList.remove('dados-carregando');
   mostrarInicioLogin();
   document.getElementById('tela-login').style.display = 'flex';
   const sb = document.querySelector('.sidebar'); if(sb) sb.style.display = 'none';
@@ -3147,6 +3156,7 @@ function esconderSkeleton(){
 }
 
 function iniciarApp(){
+  document.documentElement.classList.remove('dados-carregando');
   esconderTelaLogin();
   iniciarHistoricoNavegacao();
   render();
