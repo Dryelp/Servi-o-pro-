@@ -7978,6 +7978,8 @@ async function obSalvarDados(){
 
 async function obConcluir(){
   D.perfil.onboarding_completo = true;
+  // Marca local por usuário: mesmo se salvar no banco falhar, não repete
+  try{ localStorage.setItem('sp_onboarding_' + USER_ID, '1'); }catch(e){}
   await sbSalvarPerfil();
   document.getElementById('welcome').classList.remove('open');
   // Aplicar segmento escolhido
@@ -7990,7 +7992,14 @@ async function obConcluir(){
 
 // Verificar se deve mostrar onboarding
 function verificarOnboarding(){
-  if(!D.perfil.onboarding_completo){
+  let feitoLocal = false;
+  try{ feitoLocal = localStorage.getItem('sp_onboarding_' + USER_ID) === '1'; }catch(e){}
+  // Quem já tem nome e WhatsApp configurados já passou pelo onboarding
+  if(D.perfil.onboarding_completo || feitoLocal || (D.perfil.nome && D.perfil.wpp)){
+    if(!D.perfil.onboarding_completo){ D.perfil.onboarding_completo = true; sbSalvarPerfil(); }
+    return;
+  }
+  if(true){
     document.getElementById('welcome').classList.add('open');
     obAvancar(1);
   }

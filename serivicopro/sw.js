@@ -1,4 +1,4 @@
-const CACHE = 'autonomopro-v45';
+const CACHE = 'autonomopro-v46';
 const FILES = [
   './index.html',
   './orcamento.html',
