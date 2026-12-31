@@ -1,14 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/admin-icon-192.png",
-      "destination": "/api/admin-icon?size=192"
-    },
-    {
-      "source": "/admin-icon-512.png",
-      "destination": "/api/admin-icon?size=512"
-    },
-    {
       "source": "/privacidade",
       "destination": "/privacidade.html"
     },
@@ -19,10 +11,6 @@
     {
       "source": "/vendas",
       "destination": "/vendas.html"
-    },
-    {
-      "source": "/admin",
-      "destination": "/admin.html"
     },
     {
       "source": "/orcamento/:token",
@@ -56,19 +44,6 @@
         {
           "key": "Referrer-Policy",
           "value": "strict-origin"
-        }
-      ]
-    },
-    {
-      "source": "/admin-sw.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache"
-        },
-        {
-          "key": "Service-Worker-Allowed",
-          "value": "/admin"
         }
       ]
     },
