@@ -1,144 +1,132 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#080b12">
-<meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="/admin-icon-192.png" type="image/png">
-<link rel="manifest" href="/admin-manifest.json">
+<html lang="pt-BR"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080b12"><meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/admin-icon-192.png" type="image/png"><link rel="manifest" href="/admin-manifest.json">
 <link rel="apple-touch-icon" href="/admin-icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AP Admin">
-<title>AutônomoPro Admin — Painel do dono</title>
+<title>AP Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root{--bg:#080b12;--sur:rgba(15,23,42,.72);--bor:rgba(148,163,184,.16);--org:#f97316;--cyn:#22d3ee;--grn:#34d399;--red:#f87171;--txt:#e2e8f0;--mut:#94a3b8}
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{overflow-x:hidden;max-width:100vw}
-  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--txt);line-height:1.5;background:radial-gradient(560px 380px at 88% -6%,rgba(249,115,22,.16),transparent 62%),radial-gradient(520px 420px at -12% 32%,rgba(34,211,238,.10),transparent 62%),var(--bg);min-height:100vh;padding:20px 14px 48px}
-  .wrap{position:relative;max-width:680px;margin:0 auto}
-  .kicker{font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;letter-spacing:.22em;color:var(--cyn);text-transform:uppercase}
-  h1{font-size:1.55rem;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
-  h1 .org{color:var(--org)}
-  .sub{font-size:.86rem;color:var(--mut);margin-bottom:14px}
-  .card{background:var(--sur);border:1px solid var(--bor);border-radius:16px;padding:14px;margin-bottom:10px;backdrop-filter:blur(10px) saturate(1.3);box-shadow:0 18px 44px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.05)}
-  .rotulo{font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
-  .placar{font-family:'JetBrains Mono',monospace;font-size:1.9rem;font-weight:700;color:var(--grn);line-height:1.15;margin:2px 0;word-break:break-all}
-  .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .num{border:1px solid var(--bor);border-radius:18px;padding:16px 14px;min-width:0;background:var(--sur);backdrop-filter:blur(10px)}
-  .num b{font-family:'JetBrains Mono',monospace;font-size:2rem;line-height:1.1;display:block}
-  .num span{font-size:.66rem;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;display:block;line-height:1.35}
-  .num .org{color:var(--org)} .num .grn{color:var(--grn)} .num .red{color:var(--red)} .num .cyn{color:var(--cyn)}
-  h2{font-size:1rem;font-weight:800;margin:18px 0 8px}
-  .linha{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--bor);border-radius:12px;padding:9px 11px;margin-top:7px;background:var(--sur)}
-  .linha b{font-size:.88rem;display:block;overflow-wrap:anywhere}
-  .linha small{color:var(--mut);font-size:.74rem}
-  .selo{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap;border:1px solid var(--bor)}
-  .selo.pro{color:var(--grn)} .selo.free{color:var(--mut)} .selo.vencido{color:var(--red)}
-  .btn{display:inline-block;background:var(--org);color:#fff;font-weight:800;border:0;border-radius:12px;padding:12px 18px;font-size:.92rem;cursor:pointer;text-decoration:none}
-  .aviso{font-size:.86rem;color:#cbd5e1}
-  .nota{font-size:.74rem;color:var(--mut);margin-top:8px}
-  .hero{text-align:center;padding:26px 10px 18px;margin-bottom:12px;border:1px solid var(--bor);border-radius:24px;background:linear-gradient(160deg,rgba(249,115,22,.14),rgba(34,211,238,.08) 55%,rgba(15,23,42,.72));box-shadow:0 24px 54px rgba(0,0,0,.4)}
-  .logo{width:112px;height:112px;border-radius:28px;display:block;margin:0 auto 12px;box-shadow:0 16px 38px rgba(249,115,22,.22),0 10px 28px rgba(34,211,238,.14)}
-  .hero h1{margin:2px 0;font-size:2.1rem}
-  .instalar{display:flex;align-items:center;gap:12px;border-color:rgba(249,115,22,.45)} .instalar .btn{flex:0 0 auto} .passos{display:none;margin-top:10px;font-size:.84rem;color:#cbd5e1} .passos.aberto{display:block}
-  .instalar img{width:48px;height:48px;border-radius:13px}
-  .instalar .txt{flex:1;min-width:0}
-  .instalar b{display:block;font-size:.92rem}
-  .instalar small{color:var(--mut);font-size:.78rem}
-</style>
-</head>
-<body>
+:root{--bg:#080b12;--sur:rgba(15,23,42,.66);--bor:rgba(148,163,184,.15);--org:#f97316;--cyn:#22d3ee;--grn:#34d399;--red:#f87171;--txt:#e2e8f0;--mut:#94a3b8}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--txt);background:radial-gradient(480px 300px at 90% -8%,rgba(249,115,22,.13),transparent 60%),var(--bg);min-height:100vh;padding:16px 14px 44px}
+.wrap{max-width:680px;margin:0 auto}
+.topo{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.topo img{width:36px;height:36px;border-radius:10px}
+.topo h1{font-size:1.05rem;font-weight:800;flex:1;min-width:0}
+.topo h1 span{color:var(--org)}
+.topo small{display:block;color:var(--mut);font-size:.72rem;font-weight:500}
+.btn{background:transparent;color:var(--txt);border:1px solid var(--bor);border-radius:10px;padding:8px 12px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.primario{background:var(--org);border-color:var(--org);color:#fff}
+.passos{display:none;font-size:.8rem;color:#cbd5e1;border:1px solid var(--bor);border-radius:12px;padding:10px 12px;margin-bottom:12px;background:var(--sur)}
+.passos.aberto{display:block}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.num{border:1px solid var(--bor);border-radius:14px;padding:12px 10px;background:var(--sur);min-width:0}
+.num b{font-family:'JetBrains Mono',monospace;font-size:1.45rem;line-height:1.1;display:block}
+.num span{font-size:.62rem;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;display:block;line-height:1.3;margin-top:2px}
+.grn{color:var(--grn)} .red{color:var(--red)} .cyn{color:var(--cyn)} .org{color:var(--org)}
+h2{font-size:.95rem;font-weight:800;margin:20px 0 8px}
+.nota{font-size:.72rem;color:var(--mut);margin-top:8px}
+.cliente{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--bor);border-radius:14px;padding:11px 12px;margin-top:7px;background:var(--sur);color:var(--txt);cursor:pointer;font-family:inherit}
+.cliente .info{flex:1;min-width:0}
+.cliente b{display:block;font-size:.88rem;overflow-wrap:anywhere}
+.cliente small{color:var(--mut);font-size:.73rem;display:block;overflow-wrap:anywhere}
+.selo{font-family:'JetBrains Mono',monospace;font-size:.64rem;font-weight:700;padding:3px 8px;border-radius:99px;border:1px solid var(--bor);white-space:nowrap}
+.selo.pro{color:var(--grn)} .selo.free{color:var(--mut)} .selo.vencido{color:var(--red)}
+.seta{color:var(--mut)}
+.card{border:1px solid var(--bor);border-radius:16px;padding:14px;background:var(--sur);margin-bottom:10px}
+.linha{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.09);font-size:.86rem}
+.linha:last-child{border-bottom:0}
+.linha span{color:var(--mut)} .linha b{text-align:right;overflow-wrap:anywhere;min-width:0}
+.voltar{margin-bottom:12px}
+.aviso{font-size:.88rem;color:#cbd5e1}
+</style></head><body>
 <div class="wrap">
-  <div class="hero">
-    <img class="logo" src="/admin-icon-192.png" alt="Logo AP Admin">
-    <div class="kicker">Painel do dono</div>
-    <h1>AP <span class="org">Admin</span></h1>
-    <p class="sub" id="sub" style="margin:0">Carregando os números…</p>
-  </div>
-  <div class="card instalar" id="instalar">
+  <div class="topo">
     <img src="/admin-icon-192.png" alt="">
-    <div class="txt"><b>Instalar o AP Admin</b><small>Ícone próprio na tela inicial, separado do app do cliente.</small><div class="passos" id="passos-instalar">No Android (Chrome): toque no menu <b>⋮</b> do navegador e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</div></div>
+    <h1>AP <span>Admin</span><small id="sub">Carregando…</small></h1>
     <button class="btn" id="btn-instalar" type="button">Instalar</button>
   </div>
+  <div class="passos" id="passos-instalar">No Android (Chrome): menu <b>⋮</b> &gt; <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</div>
   <div id="conteudo"></div>
 </div>
 <script>
-// PWA Admin: service worker próprio, escopo /admin.
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/admin-sw.js', { scope: '/admin' }).catch(() => {});
-}
-let promptInstalar = null;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  promptInstalar = e;
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/admin-sw.js',{scope:'/admin'}).catch(()=>{});
+let promptInstalar=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstalar=e;});
+document.getElementById('btn-instalar').addEventListener('click',async()=>{
+  if(promptInstalar){promptInstalar.prompt();await promptInstalar.userChoice;promptInstalar=null;}
+  else document.getElementById('passos-instalar').classList.toggle('aberto');
 });
-document.getElementById('btn-instalar').addEventListener('click', async () => {
-  if (promptInstalar) {
-    promptInstalar.prompt();
-    await promptInstalar.userChoice;
-    promptInstalar = null;
-  } else {
-    document.getElementById('passos-instalar').classList.toggle('aberto');
+if(matchMedia('(display-mode: standalone)').matches) document.getElementById('btn-instalar').textContent='Instalado ✓';
+addEventListener('appinstalled',()=>document.getElementById('btn-instalar').textContent='Instalado ✓');
+
+const SUPA=supabase.createClient('https://dwuhhdxhxveucajhejrk.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR3dWhoZHhoeHZldWNhamhlanJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MjU1NzgsImV4cCI6MjA4OTUwMTU3OH0.aCa2l7V9ScB5LuqGD1B3za0WIKqj7PmtJtIWk7AcyYQ');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dataBR=iso=>iso?iso.slice(0,10).split('-').reverse().join('/'):'—';
+let TOKEN=null, DADOS=null;
+const selo=s=>'<span class="selo '+esc(s)+'">'+(s==='pro'?'PRO':s==='vencido'?'VENCIDO':'FREE')+'</span>';
+function mensagem(t,txt,btn){$('sub').textContent='';$('conteudo').innerHTML='<div class="card"><p class="aviso"><b>'+esc(t)+'</b><br>'+esc(txt)+'</p>'+(btn?'<p style="margin-top:12px"><a class="btn primario" style="text-decoration:none;display:inline-block" href="/">Entrar no app</a></p>':'')+'</div>';}
+function num(v,r,c){return '<div class="num"><b class="'+(c||'')+'">'+esc(v)+'</b><span>'+esc(r)+'</span></div>';}
+function render(d){
+  DADOS=d;
+  $('sub').textContent='Atualizado '+new Date(d.geradoEm).toLocaleString('pt-BR');
+  let h='<div class="nums">'+num(d.totalCadastros,'Cadastros')+num(d.pagantesPro,'Pagantes Pro','grn')+num(d.free,'Free')+num(d.vencidosPendentes,'Vencidos','red')+num(d.ativos30d==null?'—':d.ativos30d,'Ativos 30d*','cyn')+num(d.novos7d+'/'+d.novos30d,'Novos 7/30d','org')+'</div>';
+  h+='<p class="nota">* Ativo = serviço com data nos últimos 30 dias. Cancelamentos/churn: sem histórico ainda.</p>';
+  h+='<h2>Clientes</h2>';
+  if(!d.clientes||!d.clientes.length) h+='<p class="nota">Nenhum cliente ainda.</p>';
+  for(const c of d.clientes||[]){
+    h+='<button class="cliente" type="button" data-id="'+esc(c.id)+'"><span class="info"><b>'+esc(c.nome||c.email||'Sem nome')+'</b><small>'+esc(c.email||'e-mail —')+' · desde '+dataBR(c.adesao)+(c.vencimento?' · vence '+dataBR(c.vencimento):'')+'</small></span>'+selo(c.status)+'<span class="seta">›</span></button>';
   }
-});
-if (window.matchMedia('(display-mode: standalone)').matches) {
-  document.querySelector('#instalar b').textContent = 'AP Admin instalado';
-  document.getElementById('btn-instalar').textContent = 'Instalado ✓';
+  $('conteudo').innerHTML=h;
+  document.querySelectorAll('.cliente').forEach(b=>b.addEventListener('click',()=>detalhe(b.dataset.id)));
 }
-window.addEventListener('appinstalled', () => { document.getElementById('btn-instalar').textContent = 'Instalado ✓'; });
-
-const SUPA = supabase.createClient('https://dwuhhdxhxveucajhejrk.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR3dWhoZHhoeHZldWNhamhlanJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MjU1NzgsImV4cCI6MjA4OTUwMTU3OH0.aCa2l7V9ScB5LuqGD1B3za0WIKqj7PmtJtIWk7AcyYQ');
-const $ = (id) => document.getElementById(id);
-const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dataBR = (iso) => iso ? iso.split('-').reverse().join('/') : '—';
-
-function mensagem(titulo, texto, comBotao) {
-  $('sub').textContent = '';
-  $('conteudo').innerHTML = '<div class="card"><p class="aviso"><b>' + esc(titulo) + '</b><br>' + esc(texto) + '</p>' +
-    (comBotao ? '<p style="margin-top:12px"><a class="btn" href="/">Entrar no app</a></p>' : '') + '</div>';
+async function detalhe(id){
+  $('conteudo').innerHTML='<p class="nota">Carregando cliente…</p>';
+  try{
+    const res=await fetch('/api/admin?cliente='+encodeURIComponent(id),{headers:{Authorization:'Bearer '+TOKEN}});
+    const corpo=await res.json().catch(()=>({}));
+    if(!res.ok) return mensagem('Não carregou.',corpo.erro||'Tente de novo.');
+    const c=corpo.cliente,s=c.saude;
+    let h='<button class="btn voltar" id="voltar" type="button">‹ Voltar</button>';
+    h+='<div class="card"><h2 style="margin:0 0 4px">'+esc(c.nome||c.email||'Sem nome')+'</h2>'+selo(c.status);
+    h+='<div style="margin-top:10px">';
+    h+='<div class="linha"><span>E-mail</span><b>'+esc(c.email||'—')+'</b></div>';
+    h+='<div class="linha"><span>Adesão</span><b>'+dataBR(c.adesao)+'</b></div>';
+    h+='<div class="linha"><span>Plano</span><b>'+esc((c.plano||'free').toUpperCase())+'</b></div>';
+    h+='<div class="linha"><span>Vencimento</span><b>'+dataBR(c.vencimento)+'</b></div></div></div>';
+    h+='<h2>Saúde financeira dele</h2><div class="card">';
+    if(!s) h+='<p class="aviso">—</p>';
+    else{
+      h+='<div class="linha"><span>Serviços feitos</span><b>'+esc(s.servicosFeitos)+' de '+esc(s.servicosTotal)+'</b></div>';
+      h+='<div class="linha"><span>Recebido no mês</span><b class="grn">'+brl(s.recebidoMes)+'</b></div>';
+      h+='<div class="linha"><span>Recebido total</span><b>'+brl(s.recebidoTotal)+'</b></div>';
+      h+='<div class="linha"><span>A receber</span><b>'+brl(s.aReceber)+'</b></div>';
+      h+='<div class="linha"><span>Atrasado</span><b class="red">'+brl(s.atrasado)+'</b></div>';
+      h+='<div class="linha"><span>Clientes dele</span><b>'+esc(s.clientes)+'</b></div>';
+    }
+    h+='</div>';
+    $('conteudo').innerHTML=h;
+    $('voltar').addEventListener('click',()=>render(DADOS));
+    scrollTo(0,0);
+  }catch(e){mensagem('Não carregou.','Sem conexão ou erro inesperado.');}
 }
-
-function num(valor, rotulo, classe) {
-  return '<div class="num"><b class="' + (classe || '') + '">' + esc(valor) + '</b><span>' + esc(rotulo) + '</span></div>';
-}
-
-function render(d) {
-  $('sub').textContent = 'Atualizado em ' + new Date(d.geradoEm).toLocaleString('pt-BR');
-  let html = '<div class="nums">' +
-    num(d.totalCadastros, 'Cadastros') +
-    num(d.pagantesPro, 'Pagantes Pro', 'grn') +
-    num(d.free, 'Free') +
-    num(d.vencidosPendentes, 'Vencidos / pendentes', 'red') +
-    num(d.ativos30d === null ? '—' : d.ativos30d, 'Ativos 30 dias*', 'cyn') +
-    num(d.novos7d + ' / ' + d.novos30d, 'Novos 7 / 30 dias', 'org') +
-    '</div>';
-  html += '<p class="nota">* Ativo = teve serviço com data nos últimos 30 dias.</p>';
-  html += '<div class="card" style="margin-top:10px"><div class="rotulo">Cancelamentos e churn</div>' +
-    '<p class="aviso" style="margin-top:4px">Sem histórico ainda — o banco não guarda registro de cancelamento.</p></div>';
-  $('conteudo').innerHTML = html;
-}
-
-(async () => {
-  try {
-    const { data } = await SUPA.auth.getSession();
-    const token = data?.session?.access_token;
-    if (!token) return mensagem('Você não está logado.', 'Entre no app com a sua conta de dono e volte aqui — a sessão é a mesma.', true);
-    const res = await fetch('/api/admin', { headers: { Authorization: 'Bearer ' + token } });
-    const corpo = await res.json().catch(() => ({}));
-    if (res.status === 401) return mensagem('Sessão expirada.', 'Entre no app de novo e volte aqui.', true);
-    if (res.status === 403) return mensagem('Acesso restrito.', 'Este painel é só do dono do AutônomoPro.');
-    if (!res.ok) return mensagem('Não carregou.', corpo.erro || 'Tente de novo em instantes.');
+(async()=>{
+  try{
+    const {data}=await SUPA.auth.getSession();
+    TOKEN=data?.session?.access_token;
+    if(!TOKEN) return mensagem('Você não está logado.','Entre no app com a sua conta de dono e volte aqui.',true);
+    const res=await fetch('/api/admin',{headers:{Authorization:'Bearer '+TOKEN}});
+    const corpo=await res.json().catch(()=>({}));
+    if(res.status===401) return mensagem('Sessão expirada.','Entre no app de novo e volte aqui.',true);
+    if(res.status===403) return mensagem('Acesso restrito.','Este painel é só do dono do AutônomoPro.');
+    if(!res.ok) return mensagem('Não carregou.',corpo.erro||'Tente de novo em instantes.');
     render(corpo);
-  } catch (e) {
-    mensagem('Não carregou.', 'Sem conexão ou erro inesperado. Tente de novo.');
-  }
+  }catch(e){mensagem('Não carregou.','Sem conexão ou erro inesperado. Tente de novo.');}
 })();
-</script>
-</body>
-</html>
+</script></body></html>
