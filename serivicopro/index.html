@@ -1203,6 +1203,16 @@ html[data-tema="claro"] #tela-login .fi{background:rgba(140,180,255,.08);color:#
 </div>
 
 <!-- Modal Pagamento Pix dentro do app -->
+<div class="overlay" id="m-cpf-checkout">
+  <div class="modal">
+    <div style="font-size:1.25rem;font-weight:800;color:var(--brn);margin-bottom:8px">Quase lá</div>
+    <div style="font-size:.88rem;color:var(--mut);margin-bottom:14px;line-height:1.6">Pra gerar sua cobrança, o banco pede seu CPF ou CNPJ. É só desta vez, fica salvo no seu perfil.</div>
+    <div class="fg"><label class="fl">CPF ou CNPJ</label><input class="fi" id="cpf-checkout" inputmode="numeric" placeholder="000.000.000-00" maxlength="18"></div>
+    <button class="btn btn-org" style="width:100%;justify-content:center;padding:13px;margin-bottom:8px" onclick="confirmarCpfCheckout()">Gerar cobrança</button>
+    <button class="btn btn-gho" style="width:100%;justify-content:center" onclick="fecha('m-cpf-checkout')">Agora não</button>
+  </div>
+</div>
+
 <div class="overlay" id="m-pagamento-pix">
   <div class="modal" style="text-align:center">
     <div style="font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;color:var(--brn);margin-bottom:8px">Pagar com Pix</div>
@@ -7754,14 +7764,24 @@ function copiarPix(){
 // Chama a função do servidor que cria a assinatura no Asaas. Se o Pix
 // vier na resposta, paga dentro do app; o link externo é só alternativa
 // (cartão/boleto). Se a função estiver indisponível, cai no WhatsApp.
-async function assinarPro(){
+function confirmarCpfCheckout(){
+  const digitos = (document.getElementById('cpf-checkout').value || '').replace(/\D/g,'');
+  if(digitos.length !== 11 && digitos.length !== 14){ toast('Confira o CPF ou CNPJ'); return; }
+  fecha('m-cpf-checkout');
+  assinarPro(digitos);
+}
+
+async function assinarPro(cpfCnpj){
+  const docPerfil = (D.perfil.cnpj || '').replace(/\D/g,'');
+  if(!cpfCnpj && docPerfil.length < 11){ abre('m-cpf-checkout'); return; }
   try{
     const { data: { session } } = await SUPA.auth.getSession();
     if(!session) return abrirWhatsAppPro();
     toast('Gerando sua cobrança...');
     const res = await fetch('/api/assinatura', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + session.access_token },
+      headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cpfCnpj: cpfCnpj || docPerfil }),
     });
     const dados = await res.json().catch(() => ({}));
     if(!res.ok) throw new Error(dados.erro || 'falha');
