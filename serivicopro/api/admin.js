@@ -6,9 +6,8 @@
 // secreta vai para o navegador. Sem token -> 401; logado mas não é o
 // dono -> 403, sem devolver dado nenhum.
 //
-// Só agregados + lista mínima (nome, plano, vencimento, cadastro).
-// Nada de WhatsApp, CNPJ, endereço ou dados dos clientes dos usuários.
-import { PRECO_PRO, usuarioDoToken, json } from './_asaas.js';
+// Só números agregados. Nenhum dado pessoal sai daqui.
+import { usuarioDoToken, json } from './_asaas.js';
 
 const EMAIL_DONO = 'andryelp09@gmail.com';
 
@@ -63,9 +62,6 @@ export function agregar(perfis, usuariosAtivos30d, hoje = new Date()) {
     vencidosPendentes: vencidos,
     novos7d: novos7,
     novos30d: novos30,
-    // Estimativa, não é o recebido: pagantes válidos x preço do Pro.
-    mrrEstimado: Math.round(pagantes * PRECO_PRO * 100) / 100,
-    precoPro: PRECO_PRO,
     // O banco não guarda histórico de cancelamento; sem inventar churn.
     cancelamentos: null,
     churn: null,
@@ -87,7 +83,7 @@ export default async function handler(req, res) {
     }
 
     const perfis = await lerTabela(
-      'profiles?select=nome,plano,plano_expira,created_at&order=created_at.desc&limit=1000'
+      'profiles?select=plano,plano_expira,created_at&order=created_at.desc&limit=1000'
     );
 
     let ativos30d = null;
@@ -103,12 +99,6 @@ export default async function handler(req, res) {
     return json(res, 200, {
       geradoEm: new Date().toISOString(),
       ...agregar(perfis, ativos30d),
-      usuarios: perfis.map((p) => ({
-        nome: p.nome || '(sem nome)',
-        plano: p.plano || 'free',
-        planoExpira: (p.plano_expira || '').slice(0, 10) || null,
-        cadastro: (p.created_at || '').slice(0, 10) || null,
-      })),
     });
   } catch (e) {
     console.error('api/admin:', e.message);

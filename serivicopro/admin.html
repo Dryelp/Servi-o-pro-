@@ -28,9 +28,9 @@
   .card{background:var(--sur);border:1px solid var(--bor);border-radius:16px;padding:14px;margin-bottom:10px;backdrop-filter:blur(10px) saturate(1.3);box-shadow:0 18px 44px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.05)}
   .rotulo{font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
   .placar{font-family:'JetBrains Mono',monospace;font-size:1.9rem;font-weight:700;color:var(--grn);line-height:1.15;margin:2px 0;word-break:break-all}
-  .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .num{border:1px solid var(--bor);border-radius:12px;padding:10px;min-width:0}
-  .num b{font-family:'JetBrains Mono',monospace;font-size:1.05rem;display:block}
+  .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .num{border:1px solid var(--bor);border-radius:18px;padding:16px 14px;min-width:0;background:var(--sur);backdrop-filter:blur(10px)}
+  .num b{font-family:'JetBrains Mono',monospace;font-size:2rem;line-height:1.1;display:block}
   .num span{font-size:.66rem;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;display:block;line-height:1.35}
   .num .org{color:var(--org)} .num .grn{color:var(--grn)} .num .red{color:var(--red)} .num .cyn{color:var(--cyn)}
   h2{font-size:1rem;font-weight:800;margin:18px 0 8px}
@@ -42,10 +42,10 @@
   .btn{display:inline-block;background:var(--org);color:#fff;font-weight:800;border:0;border-radius:12px;padding:12px 18px;font-size:.92rem;cursor:pointer;text-decoration:none}
   .aviso{font-size:.86rem;color:#cbd5e1}
   .nota{font-size:.74rem;color:var(--mut);margin-top:8px}
-  .hero{display:flex;gap:14px;align-items:center;margin-bottom:12px}
-  .logo{width:76px;height:76px;border-radius:20px;flex:0 0 auto;box-shadow:0 16px 38px rgba(249,115,22,.22),0 10px 28px rgba(34,211,238,.14)}
-  .hero h1{margin:2px 0}
-  .instalar{display:none;align-items:center;gap:12px}
+  .hero{text-align:center;padding:26px 10px 18px;margin-bottom:12px;border:1px solid var(--bor);border-radius:24px;background:linear-gradient(160deg,rgba(249,115,22,.14),rgba(34,211,238,.08) 55%,rgba(15,23,42,.72));box-shadow:0 24px 54px rgba(0,0,0,.4)}
+  .logo{width:112px;height:112px;border-radius:28px;display:block;margin:0 auto 12px;box-shadow:0 16px 38px rgba(249,115,22,.22),0 10px 28px rgba(34,211,238,.14)}
+  .hero h1{margin:2px 0;font-size:2.1rem}
+  .instalar{display:flex;align-items:center;gap:12px;border-color:rgba(249,115,22,.45)} .instalar .btn{flex:0 0 auto} .passos{display:none;margin-top:10px;font-size:.84rem;color:#cbd5e1} .passos.aberto{display:block}
   .instalar img{width:48px;height:48px;border-radius:13px}
   .instalar .txt{flex:1;min-width:0}
   .instalar b{display:block;font-size:.92rem}
@@ -55,16 +55,14 @@
 <body>
 <div class="wrap">
   <div class="hero">
-    <img class="logo" src="/admin-icon-192.png" alt="Logo AutônomoPro Admin">
-    <div>
-      <div class="kicker">AutônomoPro · só o dono</div>
-      <h1>Painel <span class="org">admin</span></h1>
-      <p class="sub" id="sub" style="margin:0">Carregando os números…</p>
-    </div>
+    <img class="logo" src="/admin-icon-192.png" alt="Logo AP Admin">
+    <div class="kicker">Painel do dono</div>
+    <h1>AP <span class="org">Admin</span></h1>
+    <p class="sub" id="sub" style="margin:0">Carregando os números…</p>
   </div>
   <div class="card instalar" id="instalar">
     <img src="/admin-icon-192.png" alt="">
-    <div class="txt"><b>Instalar o AP Admin</b><small>Ícone próprio na tela inicial, separado do app do cliente.</small></div>
+    <div class="txt"><b>Instalar o AP Admin</b><small>Ícone próprio na tela inicial, separado do app do cliente.</small><div class="passos" id="passos-instalar">No Android (Chrome): toque no menu <b>⋮</b> do navegador e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</div></div>
     <button class="btn" id="btn-instalar" type="button">Instalar</button>
   </div>
   <div id="conteudo"></div>
@@ -78,18 +76,21 @@ let promptInstalar = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   promptInstalar = e;
-  document.getElementById('instalar').style.display = 'flex';
 });
 document.getElementById('btn-instalar').addEventListener('click', async () => {
-  if (!promptInstalar) return;
-  promptInstalar.prompt();
-  await promptInstalar.userChoice;
-  promptInstalar = null;
-  document.getElementById('instalar').style.display = 'none';
+  if (promptInstalar) {
+    promptInstalar.prompt();
+    await promptInstalar.userChoice;
+    promptInstalar = null;
+  } else {
+    document.getElementById('passos-instalar').classList.toggle('aberto');
+  }
 });
-window.addEventListener('appinstalled', () => {
-  document.getElementById('instalar').style.display = 'none';
-});
+if (window.matchMedia('(display-mode: standalone)').matches) {
+  document.querySelector('#instalar b').textContent = 'AP Admin instalado';
+  document.getElementById('btn-instalar').textContent = 'Instalado ✓';
+}
+window.addEventListener('appinstalled', () => { document.getElementById('btn-instalar').textContent = 'Instalado ✓'; });
 
 const SUPA = supabase.createClient('https://dwuhhdxhxveucajhejrk.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR3dWhoZHhoeHZldWNhamhlanJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MjU1NzgsImV4cCI6MjA4OTUwMTU3OH0.aCa2l7V9ScB5LuqGD1B3za0WIKqj7PmtJtIWk7AcyYQ');
 const $ = (id) => document.getElementById(id);
@@ -109,31 +110,17 @@ function num(valor, rotulo, classe) {
 
 function render(d) {
   $('sub').textContent = 'Atualizado em ' + new Date(d.geradoEm).toLocaleString('pt-BR');
-  const hoje = new Date().toISOString().slice(0, 10);
-  let html = '';
-  html += '<div class="card"><div class="rotulo">Receita mensal estimada (MRR)</div>' +
-    '<div class="placar">' + brl(d.mrrEstimado) + '</div>' +
-    '<p class="nota">Estimativa: ' + d.pagantesPro + ' pagante(s) Pro válido(s) × ' + brl(d.precoPro) + '. Não é o valor já recebido.</p></div>';
-  html += '<div class="nums">' +
-    num(d.totalCadastros, 'Cadastros no total') +
-    num(d.ativos30d === null ? '—' : d.ativos30d, 'Ativos 30 dias*', 'cyn') +
+  let html = '<div class="nums">' +
+    num(d.totalCadastros, 'Cadastros') +
     num(d.pagantesPro, 'Pagantes Pro', 'grn') +
     num(d.free, 'Free') +
     num(d.vencidosPendentes, 'Vencidos / pendentes', 'red') +
+    num(d.ativos30d === null ? '—' : d.ativos30d, 'Ativos 30 dias*', 'cyn') +
     num(d.novos7d + ' / ' + d.novos30d, 'Novos 7 / 30 dias', 'org') +
     '</div>';
   html += '<p class="nota">* Ativo = teve serviço com data nos últimos 30 dias.</p>';
   html += '<div class="card" style="margin-top:10px"><div class="rotulo">Cancelamentos e churn</div>' +
-    '<p class="aviso" style="margin-top:4px">Sem histórico ainda. O banco não guarda registro de cancelamento, então esse número só aparece quando houver histórico real — nada de inventar.</p></div>';
-  html += '<h2>Usuários (' + d.usuarios.length + ')</h2>';
-  for (const u of d.usuarios) {
-    const vencido = u.plano === 'pro' && u.planoExpira && u.planoExpira < hoje;
-    const selo = vencido ? 'vencido' : (u.plano === 'pro' ? 'pro' : 'free');
-    const rotuloSelo = vencido ? 'PRO VENCIDO' : (u.plano === 'pro' ? 'PRO' : 'FREE');
-    html += '<div class="linha"><div><b>' + esc(u.nome) + '</b><small>Cadastro ' + dataBR(u.cadastro) +
-      (u.planoExpira ? ' · vence ' + dataBR(u.planoExpira) : '') + '</small></div>' +
-      '<span class="selo ' + selo + '">' + rotuloSelo + '</span></div>';
-  }
+    '<p class="aviso" style="margin-top:4px">Sem histórico ainda — o banco não guarda registro de cancelamento.</p></div>';
   $('conteudo').innerHTML = html;
 }
 
