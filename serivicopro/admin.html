@@ -5,8 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#080b12">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>AutônomoPro — Painel do dono</title>
+<link rel="icon" href="/admin-icon-192.png" type="image/png">
+<link rel="manifest" href="/admin-manifest.json">
+<link rel="apple-touch-icon" href="/admin-icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AP Admin">
+<title>AutônomoPro Admin — Painel do dono</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -36,16 +42,55 @@
   .btn{display:inline-block;background:var(--org);color:#fff;font-weight:800;border:0;border-radius:12px;padding:12px 18px;font-size:.92rem;cursor:pointer;text-decoration:none}
   .aviso{font-size:.86rem;color:#cbd5e1}
   .nota{font-size:.74rem;color:var(--mut);margin-top:8px}
+  .hero{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+  .logo{width:76px;height:76px;border-radius:20px;flex:0 0 auto;box-shadow:0 16px 38px rgba(249,115,22,.22),0 10px 28px rgba(34,211,238,.14)}
+  .hero h1{margin:2px 0}
+  .instalar{display:none;align-items:center;gap:12px}
+  .instalar img{width:48px;height:48px;border-radius:13px}
+  .instalar .txt{flex:1;min-width:0}
+  .instalar b{display:block;font-size:.92rem}
+  .instalar small{color:var(--mut);font-size:.78rem}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="kicker">AutônomoPro · só o dono</div>
-  <h1>Painel <span class="org">admin</span></h1>
-  <p class="sub" id="sub">Carregando os números…</p>
+  <div class="hero">
+    <img class="logo" src="/admin-icon-192.png" alt="Logo AutônomoPro Admin">
+    <div>
+      <div class="kicker">AutônomoPro · só o dono</div>
+      <h1>Painel <span class="org">admin</span></h1>
+      <p class="sub" id="sub" style="margin:0">Carregando os números…</p>
+    </div>
+  </div>
+  <div class="card instalar" id="instalar">
+    <img src="/admin-icon-192.png" alt="">
+    <div class="txt"><b>Instalar o AP Admin</b><small>Ícone próprio na tela inicial, separado do app do cliente.</small></div>
+    <button class="btn" id="btn-instalar" type="button">Instalar</button>
+  </div>
   <div id="conteudo"></div>
 </div>
 <script>
+// PWA Admin: service worker próprio, escopo /admin.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/admin-sw.js', { scope: '/admin' }).catch(() => {});
+}
+let promptInstalar = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  promptInstalar = e;
+  document.getElementById('instalar').style.display = 'flex';
+});
+document.getElementById('btn-instalar').addEventListener('click', async () => {
+  if (!promptInstalar) return;
+  promptInstalar.prompt();
+  await promptInstalar.userChoice;
+  promptInstalar = null;
+  document.getElementById('instalar').style.display = 'none';
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('instalar').style.display = 'none';
+});
+
 const SUPA = supabase.createClient('https://dwuhhdxhxveucajhejrk.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR3dWhoZHhoeHZldWNhamhlanJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MjU1NzgsImV4cCI6MjA4OTUwMTU3OH0.aCa2l7V9ScB5LuqGD1B3za0WIKqj7PmtJtIWk7AcyYQ');
 const $ = (id) => document.getElementById(id);
 const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
