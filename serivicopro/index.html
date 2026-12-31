@@ -86,6 +86,13 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .btn-ok{background:var(--grn-bg);color:var(--grn);border:1px solid rgba(26,107,60,.2)}
 .btn-del{background:var(--red-bg);color:var(--red);border:1px solid rgba(184,50,50,.15)}
 .btn .ico{width:16px;height:16px;flex:none}
+.esqueleto{display:grid;gap:10px;margin:0 auto 14px;max-width:320px}
+.esqueleto span{display:block;border-radius:10px;background:linear-gradient(100deg,var(--sur2,#1b2740) 40%,var(--bor,#2a3a5c) 50%,var(--sur2,#1b2740) 60%);background-size:200% 100%;animation:esqueleto-brilho 1.2s infinite}
+.esqueleto .esc-titulo{height:22px;width:62%}
+.esqueleto .esc-card{height:86px}
+.esqueleto .esc-linha{height:16px;width:84%}
+@keyframes esqueleto-brilho{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.esqueleto span{animation:none}}
 .campo-erro{display:block;margin-top:5px;font-size:.76rem;line-height:1.35;color:var(--red)}
 .fi[aria-invalid="true"]{border-color:var(--red)!important}
 .btn:active{transform:scale(.98);opacity:.88;transition-duration:.05s}
@@ -1135,8 +1142,9 @@ html[data-tema="claro"] #tela-login .fi{background:rgba(140,180,255,.08);color:#
       </div>
       <button class="btn btn-org" style="width:100%;justify-content:center;padding:13px;margin-top:8px" onclick="salvarNovaSenha()"> Salvar nova senha</button>
     </div>
-    <div id="login-loading" style="display:none;text-align:center;padding:20px;color:var(--mut);font-size:.9rem">
-       Aguarde...
+    <div id="login-loading" style="display:none;text-align:center;padding:20px;color:var(--mut);font-size:.9rem" role="status" aria-live="polite" aria-busy="true">
+      <div class="esqueleto" aria-hidden="true"><span class="esc-titulo"></span><span class="esc-card"></span><span class="esc-linha"></span></div>
+      <span id="login-loading-msg">Aguarde...</span>
     </div>
     <div class="login-priv">
       <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>
@@ -2741,7 +2749,8 @@ function mostrarCadastro(){
 function mostrarLoading(msg){
   esconderEstadosLogin();
   document.getElementById('login-loading').style.display = '';
-  document.getElementById('login-loading').innerHTML = msg || 'Aguarde...';
+  const msgEl=document.getElementById('login-loading-msg');
+  if(msgEl) msgEl.textContent = msg || 'Aguarde...';
 }
 
 function toggleSenha(id, btn){
