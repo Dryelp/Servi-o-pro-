@@ -65,6 +65,14 @@
   .fixo .preco-fixo small{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:.68rem;color:var(--mut)}
   .fixo a{flex:1;text-align:center;background:var(--org);color:#fff;font-weight:800;padding:14px 16px;border-radius:12px;text-decoration:none;min-height:50px}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  .cookie-banner{box-sizing:border-box;max-width:calc(100vw - 24px);position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9999;background:rgba(10,15,26,.96);color:#e2e8f0;border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:14px;box-shadow:0 18px 44px rgba(0,0,0,.45);backdrop-filter:blur(12px);font-size:.85rem;line-height:1.5}
+  .cookie-banner p{margin:0 0 10px}
+  .cookie-banner a{color:#22d3ee}
+  .cookie-acoes{display:flex;gap:8px}
+  .cookie-acoes button{flex:1;min-height:44px;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:transparent;color:#e2e8f0;font:inherit;font-weight:700;cursor:pointer}
+  .cookie-acoes .cookie-ok{background:#f97316;border-color:#f97316;color:#fff}
+  @media(min-width:640px){.cookie-banner{left:auto;max-width:420px}}
 </style>
 </head>
 <body>
@@ -134,8 +142,17 @@
     <details><summary>E se eu cancelar?</summary><p>O Pro continua até o fim do período já pago e depois a conta volta ao grátis. Seus dados não são apagados.</p></details>
     <details><summary>Meus dados ficam presos no app?</summary><p>Não. Os dados que você cadastra são seus e o suporte ajuda pelo WhatsApp se precisar de qualquer coisa.</p></details>
   </div>
-  <footer>AutônomoPro · <a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a></footer>
+  <footer>AutônomoPro — gestão para autônomos<br>Responsável pelo serviço e suporte: <a href="mailto:andryelp09@gmail.com">andryelp09@gmail.com</a> · <a href="https://wa.me/5533999129384" target="_blank" rel="noopener">WhatsApp de suporte</a><br><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a> · <a href="/privacidade#cookies">Cookies</a></footer>
   <div class="fixo"><div class="in"><div class="preco-fixo">R$ 49,90<small>Pro por mês · Pix ou cartão</small></div><a href="/?assinar=1">Assinar agora</a></div></div>
 </main>
+
+<div class="cookie-banner" id="cookie-banner" role="region" aria-label="Aviso de cookies" style="display:none">
+  <p>Usamos só armazenamento essencial para o app funcionar (login e preferências). Não usamos cookies de publicidade nem rastreadores. <a href="/privacidade#cookies">Saiba mais</a></p>
+  <div class="cookie-acoes"><button type="button" onclick="escolherCookies('recusado')">Recusar</button><button type="button" class="cookie-ok" onclick="escolherCookies('aceito')">Aceitar</button></div>
+</div>
+<script>
+(function(){try{if(!localStorage.getItem('sp_cookies'))document.getElementById('cookie-banner').style.display='';}catch(e){}})();
+function escolherCookies(v){try{localStorage.setItem('sp_cookies',v);}catch(e){}document.getElementById('cookie-banner').style.display='none';}
+</script>
 </body>
 </html>
