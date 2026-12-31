@@ -1060,6 +1060,11 @@ html.dados-carregando #carregando-numeros{display:inline-flex}
 #carregando-numeros .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(127,127,127,.35);border-top-color:var(--org);animation:spinNumeros .8s linear infinite}
 @keyframes spinNumeros{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#carregando-numeros .spin{animation:none}html.dados-carregando #pg-dashboard .dash-hoje,html.dados-carregando #pg-dashboard .dash-dinheiro,html.dados-carregando #pg-dashboard .dash-assistente,html.dados-carregando #pg-dashboard .agenda-workspace,html.dados-carregando #pg-dashboard .dash-money{transition:none}}
+#aviso-vencimento{display:none;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid rgba(249,115,22,.45);background:rgba(249,115,22,.09);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:.88rem}
+#aviso-vencimento b{display:block;font-size:.92rem}
+#aviso-vencimento .txt{flex:1;min-width:180px}
+#aviso-vencimento .fechar{background:none;border:none;color:inherit;cursor:pointer;min-width:36px;min-height:36px;font-size:1rem}
+@media(prefers-reduced-motion:reduce){#aviso-vencimento{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -1146,7 +1151,7 @@ html.dados-carregando #carregando-numeros{display:inline-flex}
        Aguarde...
     </div>
     <div class="login-priv">
-      <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>
+      <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> · <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>
     </div>
     </div>
   </div>
@@ -1384,6 +1389,7 @@ html.dados-carregando #carregando-numeros{display:inline-flex}
       </div>
     </div>
 
+    <div id="aviso-vencimento" role="status" aria-live="polite" style="display:none"></div>
     <div id="carregando-numeros" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>Carregando seus números...</div>
     <section class="dash-hoje" id="dash-hoje" aria-label="Resumo de hoje"></section>
 
@@ -1656,6 +1662,14 @@ html.dados-carregando #carregando-numeros{display:inline-flex}
       </div>
     </div>
 
+    <!-- Suporte -->
+    <div class="cfg-sec" id="sec-suporte">
+      <div class="cfg-t"><span data-ico="message-circle"></span> Suporte</div>
+      <p style="font-size:.88rem;color:var(--mut);margin-bottom:12px">Precisa de ajuda? O suporte é direto no WhatsApp, com o responsável pelo AutônomoPro.</p>
+      <button class="btn btn-org" style="width:100%;justify-content:center;padding:13px" onclick="abrirSuporte()">Falar com o suporte no WhatsApp</button>
+      <div style="font-size:.8rem;text-align:center;margin-top:12px"><a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> · <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></div>
+    </div>
+
     <!-- Minha Assinatura -->
     <div class="cfg-sec" id="sec-assinatura">
       <div class="cfg-t"><span data-ico="zap"></span> Minha Assinatura</div>
@@ -1897,6 +1911,7 @@ html.dados-carregando #carregando-numeros{display:inline-flex}
   <button class="mob-more-btn" onclick="ir('relatorio');fecharMais()"><span class="mi" data-ico="bar-chart"></span>Relatórios</button>
   <button class="mob-more-btn" onclick="ir('notificacoes');fecharMais()"><span class="mi" data-ico="bell"></span>Notificações</button>
   <button class="mob-more-btn" onclick="ir('perfil');fecharMais()"><span class="mi" data-ico="user"></span>Perfil</button>
+  <button class="mob-more-btn" onclick="abrirSuporte();fecharMais()"><span class="mi" data-ico="message-circle"></span>Suporte</button>
 </div>
 
 <!-- ═══ MODAIS ═══ -->
@@ -3178,6 +3193,7 @@ function iniciarApp(){
   verificarMigracao();
   verificarOnboarding();
   verificarPendenciaAssinatura();
+  mostrarAvisoVencimento();
   consumirIntencaoAssinar();
   carregarProdutos();
   carregarMateriais();
@@ -7764,6 +7780,39 @@ function abrirWhatsAppPro(){
   var email = USER_EMAIL || D.perfil.email || '';
   var msg   = 'Ola! Quero assinar o AutonomoPro Pro - R$ 49,90/mes. Nome: ' + nome + ' | Email: ' + email;
   window.open('https://wa.me/5533999129384?text=' + encodeURIComponent(msg), '_blank');
+}
+
+function abrirSuporte(){
+  var nome  = D.perfil.nome || '';
+  var email = USER_EMAIL || D.perfil.email || '';
+  var msg   = 'Ola! Preciso de ajuda com o AutonomoPro.' + (nome ? ' Nome: ' + nome : '') + (email ? ' | Email da conta: ' + email : '');
+  window.open('https://wa.me/5533999129384?text=' + encodeURIComponent(msg), '_blank');
+}
+
+// Aviso discreto de vencimento do Pro: ate 5 dias antes, no dia e na
+// tolerancia. Uma vez por dia por aparelho (fechar guarda a data).
+function mostrarAvisoVencimento(){
+  var el = document.getElementById('aviso-vencimento');
+  if(!el || D.perfil.plano !== 'pro' || !D.perfil.plano_expira) return;
+  var hoje = new Date(); hoje.setHours(0,0,0,0);
+  var venc = new Date(D.perfil.plano_expira); venc.setHours(0,0,0,0);
+  var dias = Math.round((venc - hoje) / 86400000);
+  if(dias > 5 || dias < -CARENCIA_DIAS) return;
+  var chave = 'sp_aviso_venc_' + (USER_ID || 'anon');
+  try{ if(localStorage.getItem(chave) === hoje.toISOString().slice(0,10)) return; }catch(e){}
+  var titulo, texto;
+  if(dias > 0){ titulo = 'Seu Pro vence em ' + dias + (dias === 1 ? ' dia' : ' dias'); texto = 'Renove agora pra nao interromper seu trabalho.'; }
+  else if(dias === 0){ titulo = 'Seu Pro vence hoje'; texto = 'Pague a renovacao pra continuar com tudo liberado.'; }
+  else { titulo = 'Sua assinatura venceu'; texto = 'Voce esta na tolerancia de ' + CARENCIA_DIAS + ' dias. Pague agora pra nao travar a criacao de novos itens.'; }
+  el.innerHTML = '<div class="txt"><b>' + titulo + '</b>' + texto + '</div>' +
+    '<button class="btn btn-org" onclick="assinarPro()">Pagar / renovar</button>' +
+    '<button class="fechar" aria-label="Fechar aviso" onclick="fecharAvisoVencimento()">\u00d7</button>';
+  el.style.display = 'flex';
+}
+function fecharAvisoVencimento(){
+  var el = document.getElementById('aviso-vencimento');
+  if(el) el.style.display = 'none';
+  try{ localStorage.setItem('sp_aviso_venc_' + (USER_ID || 'anon'), new Date().toISOString().slice(0,10)); }catch(e){}
 }
 
 // ══════════════════════════════════════════
