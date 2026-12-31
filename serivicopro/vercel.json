@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/privacidade", "destination": "/privacidade.html" },
+    { "source": "/termos", "destination": "/termos.html" },
     { "source": "/vendas", "destination": "/vendas.html" },
     { "source": "/orcamento/:token", "destination": "/orcamento.html" },
     { "source": "/p/:slug", "destination": "/api/vitrine?slug=:slug" },

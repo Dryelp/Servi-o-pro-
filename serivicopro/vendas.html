@@ -13,7 +13,7 @@
   :root{--bg:#080b12;--sur:rgba(15,23,42,.72);--bor:rgba(148,163,184,.16);--org:#f97316;--org2:#ea580c;--cyn:#22d3ee;--grn:#34d399;--red:#f87171;--txt:#e2e8f0;--mut:#94a3b8}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{overflow-x:hidden;max-width:100vw}
-  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--txt);line-height:1.55;background:radial-gradient(560px 380px at 88% -6%,rgba(249,115,22,.16),transparent 62%),radial-gradient(520px 420px at -12% 32%,rgba(34,211,238,.10),transparent 62%),var(--bg);min-height:100vh;padding:24px 16px 40px}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--txt);line-height:1.55;background:radial-gradient(560px 380px at 88% -6%,rgba(249,115,22,.16),transparent 62%),radial-gradient(520px 420px at -12% 32%,rgba(34,211,238,.10),transparent 62%),var(--bg);min-height:100vh;padding:24px 16px 110px}
   body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px);background-size:24px 24px;-webkit-mask-image:radial-gradient(720px 520px at 50% 0%,#000 30%,transparent 78%);mask-image:radial-gradient(720px 520px at 50% 0%,#000 30%,transparent 78%)}
   .wrap{position:relative;max-width:680px;margin:0 auto}
   .kicker{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:.22em;color:var(--cyn);text-transform:uppercase}
@@ -56,6 +56,15 @@
   footer{margin-top:26px;font-size:.82rem;color:var(--mut);text-align:center}
   footer a{color:var(--cyn);text-decoration:none}
   a:focus-visible{outline:2px solid var(--org);outline-offset:2px}
+  .faq details{border:1px solid var(--bor);border-radius:12px;padding:12px 14px;margin-top:8px;background:var(--sur)}
+  .faq summary{font-weight:700;font-size:.92rem;cursor:pointer;min-height:24px}
+  .faq p{font-size:.87rem;color:#cbd5e1;margin-top:8px}
+  .fixo{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(8,11,18,.92);backdrop-filter:blur(12px);border-top:1px solid var(--bor);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+  .fixo .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .fixo .preco-fixo{font-family:'JetBrains Mono',monospace;font-weight:700;white-space:nowrap}
+  .fixo .preco-fixo small{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:.68rem;color:var(--mut)}
+  .fixo a{flex:1;text-align:center;background:var(--org);color:#fff;font-weight:800;padding:14px 16px;border-radius:12px;text-decoration:none;min-height:50px}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -63,6 +72,8 @@
   <div class="kicker">AutônomoPro</div>
   <h1>Saiba quanto entrou, quanto falta pra meta e <span class="org">o que cobrar hoje</span>.</h1>
   <p class="sub">O sistema do autônomo que mostra dinheiro, não burocracia: placar do mês, missões de cobrança com valor e documentos profissionais com a sua assinatura.</p>
+  <a class="cta" href="/?assinar=1" style="margin:0 0 10px">Assinar o Pro — R$ 49,90/mês</a>
+  <a class="cta2" href="/" style="margin:0 0 18px">Começar grátis</a>
 
   <section class="card" aria-label="Exemplo do placar do mês">
     <div class="rotulo">Recebido este mês</div>
@@ -116,7 +127,15 @@
     </ol>
   </section>
 
-  <footer>AutônomoPro · <a href="/privacidade">Política de Privacidade</a></footer>
+  <h2>Perguntas frequentes</h2>
+  <div class="faq">
+    <details><summary>Como pago o Pro?</summary><p>No Pix, com QR Code ou copia-e-cola dentro do app, ou no cartão de crédito com renovação mensal automática. A cobrança é processada pela Asaas e o Pro libera assim que o pagamento confirma.</p></details>
+    <details><summary>Posso começar grátis?</summary><p>Pode. O plano grátis tem limites de quantidade e você faz upgrade quando quiser — o pagamento é o mesmo.</p></details>
+    <details><summary>E se eu cancelar?</summary><p>O Pro continua até o fim do período já pago e depois a conta volta ao grátis. Seus dados não são apagados.</p></details>
+    <details><summary>Meus dados ficam presos no app?</summary><p>Não. Os dados que você cadastra são seus e o suporte ajuda pelo WhatsApp se precisar de qualquer coisa.</p></details>
+  </div>
+  <footer>AutônomoPro · <a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a></footer>
+  <div class="fixo"><div class="in"><div class="preco-fixo">R$ 49,90<small>Pro por mês · Pix ou cartão</small></div><a href="/?assinar=1">Assinar agora</a></div></div>
 </main>
 </body>
 </html>
