@@ -26,6 +26,18 @@ export default async function handler(req, res) {
     const perfil = await lerPerfil(`id=eq.${user.id}`);
     if (!perfil) return json(res, 404, { erro: 'Perfil não encontrado' });
 
+    // CPF/CNPJ: o Asaas exige para criar a cobrança. Vem do checkout
+    // quando o perfil ainda não tem; fica salvo no perfil.
+    let corpo = req.body || {};
+    if (typeof corpo === 'string') { try { corpo = JSON.parse(corpo); } catch { corpo = {}; } }
+    const docInformado = String(corpo.cpfCnpj || '').replace(/\D/g, '');
+    const cpfCnpj = [11, 14].includes(docInformado.length)
+      ? docInformado
+      : (perfil.cnpj || '').replace(/\D/g, '');
+    if (![11, 14].includes(cpfCnpj.length)) {
+      return json(res, 422, { erro: 'Informe seu CPF ou CNPJ para assinar' });
+    }
+
     // 1) Cliente no Asaas: reaproveita o salvo, senão busca por referência
     //    externa (id do usuário) e só então cria.
     let customerId = perfil.asaas_customer_id || null;
@@ -33,15 +45,21 @@ export default async function handler(req, res) {
       const busca = await asaasFetch(`/customers?externalReference=${encodeURIComponent(user.id)}`);
       customerId = busca.data?.[0]?.id || null;
     }
+    if (customerId) {
+      // Cliente já existe sem documento: completa antes de cobrar.
+      await asaasFetch(`/customers/${customerId}`, {
+        method: 'PUT',
+        body: JSON.stringify({ cpfCnpj }),
+      }).catch(() => null);
+    }
     if (!customerId) {
-      const cpfCnpj = (perfil.cnpj || '').replace(/\D/g, '');
       const criado = await asaasFetch('/customers', {
         method: 'POST',
         body: JSON.stringify({
           name: perfil.nome || user.email,
           email: user.email,
           mobilePhone: (perfil.wpp || '').replace(/\D/g, '') || undefined,
-          cpfCnpj: cpfCnpj.length >= 11 ? cpfCnpj : undefined,
+          cpfCnpj,
           externalReference: user.id,
           notificationDisabled: false,
         }),
@@ -78,6 +96,7 @@ export default async function handler(req, res) {
     }
 
     await atualizarPerfil(user.id, {
+      cnpj: cpfCnpj,
       asaas_customer_id: customerId,
       asaas_subscription_id: assinaturaId,
     });
