@@ -8,6 +8,7 @@
 import {
   PRECO_PRO, asaasFetch, usuarioDoToken, lerPerfil, atualizarPerfil, json,
 } from './_asaas.js';
+import { ipDoPedido, permitir } from './_seguranca.js';
 
 function hojeISO() {
   return new Date().toISOString().slice(0, 10);
@@ -15,6 +16,9 @@ function hojeISO() {
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { erro: 'Método não permitido' });
+  if (!permitir(`assinatura-ip:${ipDoPedido(req)}`, 20, 60_000)) {
+    return json(res, 429, { erro: 'Muitas tentativas, aguarde um minuto' });
+  }
   if (!process.env.ASAAS_API_KEY) {
     return json(res, 503, { erro: 'Pagamento automático ainda não configurado' });
   }
@@ -22,6 +26,9 @@ export default async function handler(req, res) {
     const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     const user = await usuarioDoToken(token);
     if (!user?.id) return json(res, 401, { erro: 'Sessão inválida, entre novamente' });
+    if (!permitir(`assinatura-user:${user.id}`, 6, 60_000)) {
+      return json(res, 429, { erro: 'Muitas tentativas, aguarde um minuto' });
+    }
 
     const perfil = await lerPerfil(`id=eq.${user.id}`);
     if (!perfil) return json(res, 404, { erro: 'Perfil não encontrado' });

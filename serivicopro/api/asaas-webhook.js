@@ -17,6 +17,7 @@
 // assinatura) ou, em último caso, por asaas_subscription_id / asaas_customer_id.
 import { timingSafeEqual } from 'node:crypto';
 import { lerPerfil, atualizarPerfil, json } from './_asaas.js';
+import { ipDoPedido, permitir } from './_seguranca.js';
 
 function tokenValido(recebido) {
   const esperado = process.env.ASAAS_WEBHOOK_TOKEN || '';
@@ -80,6 +81,11 @@ export async function processarEvento(evento) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { erro: 'Método não permitido' });
   if (!tokenValido(req.headers['asaas-access-token'])) {
+    // Só tentativas inválidas contam: evento legítimo do Asaas nunca é
+    // barrado pelo limite, força bruta no token sim.
+    if (!permitir(`webhook-invalido:${ipDoPedido(req)}`, 20, 60_000)) {
+      return json(res, 429, { erro: 'Muitas tentativas' });
+    }
     return json(res, 401, { erro: 'Token inválido' });
   }
   try {
