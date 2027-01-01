@@ -1693,18 +1693,7 @@ html.dados-carregando #carregando-numeros{display:inline-flex}
     </div>
 
 
-    <div class="cfg-sec" id="sec-instalar">
-      <div class="cfg-t"><span data-ico="download"></span> Instalar o app</div>
-      <p style="font-size:.88rem;color:var(--mut);margin-bottom:12px">Coloque o atalho na tela inicial do celular e abra o AutônomoPro igual aplicativo.</p>
-      <button class="btn btn-org" style="width:100%;justify-content:center;padding:13px" onclick="abrirTutorialInstalar()">Ver como instalar</button>
-    </div>
-    <!-- Suporte -->
-    <div class="cfg-sec" id="sec-suporte">
-      <div class="cfg-t"><span data-ico="message-circle"></span> Suporte</div>
-      <p style="font-size:.88rem;color:var(--mut);margin-bottom:12px">Precisa de ajuda? O suporte é direto no WhatsApp, com o responsável pelo AutônomoPro.</p>
-      <button class="btn btn-org" style="width:100%;justify-content:center;padding:13px" onclick="abrirSuporte()">Falar com o suporte no WhatsApp</button>
-      <div style="font-size:.8rem;text-align:center;margin-top:12px"><a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> · <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></div>
-    </div>
+    <div style="font-size:.8rem;text-align:center;margin:4px 0 16px"><a href="#" onclick="abrirSuporte();return false">Suporte</a> · <a href="#" style="white-space:nowrap" onclick="abrirTutorialInstalar();return false">Instalar o app</a> · <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> · <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></div>
 
     <!-- Minha Assinatura -->
     <div class="cfg-sec" id="sec-assinatura">
@@ -1947,8 +1936,6 @@ html.dados-carregando #carregando-numeros{display:inline-flex}
   <button class="mob-more-btn" onclick="ir('relatorio');fecharMais()"><span class="mi" data-ico="bar-chart"></span>Relatórios</button>
   <button class="mob-more-btn" onclick="ir('notificacoes');fecharMais()"><span class="mi" data-ico="bell"></span>Notificações</button>
   <button class="mob-more-btn" onclick="ir('perfil');fecharMais()"><span class="mi" data-ico="user"></span>Perfil</button>
-  <button class="mob-more-btn" onclick="abrirTutorialInstalar();fecharMais()"><span class="mi" data-ico="download"></span>Instalar o app</button>
-  <button class="mob-more-btn" onclick="abrirSuporte();fecharMais()"><span class="mi" data-ico="message-circle"></span>Suporte</button>
 </div>
 
 <!-- ═══ MODAIS ═══ -->
