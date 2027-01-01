@@ -72,6 +72,11 @@ export async function processarEvento(evento) {
       return { acao: 'voltou para free' };
     case 'SUBSCRIPTION_DELETED':
     case 'SUBSCRIPTION_INACTIVATED':
+      // Não corta na hora: mantém plano/plano_expira. Limpa o id da
+      // assinatura para não renovar nem reaproveitar assinatura morta.
+      if (perfil.asaas_subscription_id) {
+        await atualizarPerfil(perfil.id, { asaas_subscription_id: null });
+      }
       return { acao: 'cancelada; Pro vale até o fim do período pago' };
     default:
       return { ignorado: `evento ${evento.event} sem ação` };

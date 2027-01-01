@@ -1194,15 +1194,16 @@ html.dados-carregando #carregando-numeros{display:inline-flex}
     <div style="font-size:2rem;margin-bottom:12px"></div>
     <div style="font-family:'Fraunces',serif;font-size:1.2rem;font-weight:700;color:var(--brn);margin-bottom:8px">Cancelar assinatura?</div>
     <div style="font-size:.85rem;color:var(--mut);line-height:1.6;margin-bottom:20px">
-      Você perderá acesso ao plano Pro ao fim do período pago.<br><br>
+      Você mantém o Pro até <b id="cancelar-ate">o fim do período pago</b> e não será cobrado de novo.<br><br>
       Seus dados ficam salvos — se quiser voltar, é só assinar novamente.
     </div>
     <div style="background:var(--red-bg);border-radius:10px;padding:12px;margin-bottom:20px;font-size:.82rem;color:var(--red);text-align:left;line-height:1.8">
-       Limite de 10 serviços/mês<br>
-       Limite de 15 clientes<br>
+       Limite de 5 serviços/mês<br>
+       Limite de 10 clientes<br>
        Módulos desativados
     </div>
-    <button class="btn btn-gho" style="width:100%;justify-content:center;padding:12px;margin-bottom:8px;color:var(--red);border-color:rgba(220,38,38,.3)" onclick="confirmarCancelamento()">
+    <div id="cancelar-erro" style="display:none;font-size:.82rem;color:var(--red);margin-bottom:10px"></div>
+    <button class="btn btn-gho" id="btn-confirmar-cancelar" style="width:100%;justify-content:center;padding:12px;margin-bottom:8px;color:var(--red);border-color:rgba(220,38,38,.3)" onclick="confirmarCancelamento()">
       Confirmar cancelamento
     </button>
     <button class="btn btn-org" style="width:100%;justify-content:center;padding:12px" onclick="fecha('m-cancelar-assin')">
@@ -7952,16 +7953,47 @@ function verificarPendenciaAssinatura(){
 // CANCELAMENTO ASSINATURA
 // ══════════════════════════════════════════
 function abrirCancelarAssinatura(){
+  var ate = document.getElementById('cancelar-ate');
+  if(ate) ate.textContent = D.perfil.plano_expira
+    ? new Date(D.perfil.plano_expira).toLocaleDateString('pt-BR')
+    : 'o fim do período pago';
+  var erro = document.getElementById('cancelar-erro');
+  if(erro) erro.style.display = 'none';
   abre('m-cancelar-assin');
 }
 
 async function confirmarCancelamento(){
-  // O plano só muda no servidor (segurança): aqui apenas registra o pedido.
-  fecha('m-cancelar-assin');
-  renderAssinatura();
+  var btn = document.getElementById('btn-confirmar-cancelar');
+  var erro = document.getElementById('cancelar-erro');
+  if(btn){ btn.disabled = true; btn.textContent = 'Cancelando...'; }
+  try{
+    const { data: { session } } = await SUPA.auth.getSession();
+    if(!session) throw new Error('Sessão inválida, entre novamente');
+    const res = await fetch('/api/cancelar-assinatura', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + session.access_token },
+    });
+    const dados = await res.json().catch(() => ({}));
+    if(!res.ok) throw new Error(dados.erro || 'Não consegui cancelar agora');
+    try{ localStorage.setItem('sp_assin_cancelada_' + USER_ID, dados.planoExpira || D.perfil.plano_expira || '1'); }catch(e){}
+    fecha('m-cancelar-assin');
+    renderAssinatura();
+    var ate = dados.planoExpira ? new Date(dados.planoExpira).toLocaleDateString('pt-BR') : null;
+    toast(ate ? 'Assinatura cancelada. Pro ativo até ' + ate : 'Assinatura cancelada');
+  }catch(e){
+    if(erro){
+      erro.innerHTML = (e.message || 'Não consegui cancelar agora') +
+        '<br><a href="#" onclick="cancelarPeloWhatsApp();return false" style="color:var(--org);font-weight:700">Falar no WhatsApp do suporte</a>';
+      erro.style.display = 'block';
+    } else toast(e.message || 'Não consegui cancelar agora');
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = 'Confirmar cancelamento'; }
+  }
+}
+
+function cancelarPeloWhatsApp(){
   var msg = 'Ola! Quero cancelar minha assinatura AutonomoPro. Email: ' + (USER_EMAIL || D.perfil.email || '');
   window.open('https://wa.me/5533999129384?text=' + encodeURIComponent(msg), '_blank');
-  toast('Cancelamento solicitado!');
 }
 
 // ══════════════════════════════════════════
@@ -7980,7 +8012,11 @@ function renderAssinatura(){
     const expira = document.getElementById('assin-expira');
     if(expira && D.perfil.plano_expira){
       const dt = new Date(D.perfil.plano_expira).toLocaleDateString('pt-BR');
-      expira.textContent = 'Ativo até ' + dt + ' · Renovação automática';
+      var cancelada = false;
+      try{ cancelada = !!localStorage.getItem('sp_assin_cancelada_' + USER_ID); }catch(e){}
+      expira.textContent = cancelada
+        ? 'Cancelada · Pro ativo até ' + dt + ' · sem renovação'
+        : 'Ativo até ' + dt + ' · Renovação automática';
     }
   } else {
     free.style.display = '';
