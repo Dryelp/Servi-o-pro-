@@ -1074,6 +1074,13 @@ html.dados-carregando #carregando-numeros{display:inline-flex}
   .cookie-acoes .cookie-ok{background:#f97316;border-color:#f97316;color:#fff}
   @media(min-width:640px){.cookie-banner{left:auto;max-width:420px}}
 </style>
+
+<style>
+.instalar-passos{display:grid;gap:8px;margin:14px 0;text-align:left}
+.instalar-passo{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--bor);border-radius:12px;padding:11px 12px;font-size:.88rem;line-height:1.45}
+.instalar-num{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:var(--org);color:#fff;font-weight:800;display:grid;place-items:center;font-size:.82rem}
+.instalar-ico{width:54px;height:54px;border-radius:14px}
+</style>
 </head>
 <body>
 
@@ -1171,6 +1178,17 @@ html.dados-carregando #carregando-numeros{display:inline-flex}
 
 <!-- WELCOME -->
 <!-- Modal Cancelar Assinatura -->
+
+<div class="overlay" id="m-instalar" role="dialog" aria-modal="true" aria-labelledby="instalar-titulo">
+  <div class="modal" style="text-align:center">
+    <img class="instalar-ico" src="icon-192.png" alt="Ícone do AutônomoPro">
+    <div class="mt" id="instalar-titulo" style="justify-content:center;margin-top:10px">Coloque o AutônomoPro na tela inicial</div>
+    <p style="font-size:.9rem;color:var(--mut);line-height:1.55">Assim ele abre igual aplicativo, sem precisar procurar no navegador. Leva menos de 1 minuto.</p>
+    <div class="instalar-passos" id="instalar-passos"></div>
+    <button class="btn btn-org" id="btn-instalar-agora" style="width:100%;justify-content:center;padding:13px;display:none" onclick="instalarAgora()">Instalar agora</button>
+    <button class="btn btn-gho" style="width:100%;justify-content:center;padding:12px;margin-top:8px" onclick="dispensarInstalar()">Agora não</button>
+  </div>
+</div>
 <div class="overlay" id="m-cancelar-assin">
   <div class="modal" style="text-align:center">
     <div style="font-size:2rem;margin-bottom:12px"></div>
@@ -1674,6 +1692,12 @@ html.dados-carregando #carregando-numeros{display:inline-flex}
       </div>
     </div>
 
+
+    <div class="cfg-sec" id="sec-instalar">
+      <div class="cfg-t"><span data-ico="download"></span> Instalar o app</div>
+      <p style="font-size:.88rem;color:var(--mut);margin-bottom:12px">Coloque o atalho na tela inicial do celular e abra o AutônomoPro igual aplicativo.</p>
+      <button class="btn btn-org" style="width:100%;justify-content:center;padding:13px" onclick="abrirTutorialInstalar()">Ver como instalar</button>
+    </div>
     <!-- Suporte -->
     <div class="cfg-sec" id="sec-suporte">
       <div class="cfg-t"><span data-ico="message-circle"></span> Suporte</div>
@@ -1923,6 +1947,7 @@ html.dados-carregando #carregando-numeros{display:inline-flex}
   <button class="mob-more-btn" onclick="ir('relatorio');fecharMais()"><span class="mi" data-ico="bar-chart"></span>Relatórios</button>
   <button class="mob-more-btn" onclick="ir('notificacoes');fecharMais()"><span class="mi" data-ico="bell"></span>Notificações</button>
   <button class="mob-more-btn" onclick="ir('perfil');fecharMais()"><span class="mi" data-ico="user"></span>Perfil</button>
+  <button class="mob-more-btn" onclick="abrirTutorialInstalar();fecharMais()"><span class="mi" data-ico="download"></span>Instalar o app</button>
   <button class="mob-more-btn" onclick="abrirSuporte();fecharMais()"><span class="mi" data-ico="message-circle"></span>Suporte</button>
 </div>
 
@@ -3208,6 +3233,7 @@ function iniciarApp(){
   verificarPendenciaAssinatura();
   mostrarAvisoVencimento();
   consumirIntencaoAssinar();
+  if(D.perfil.onboarding_completo) talvezMostrarInstalar();
   carregarProdutos();
   carregarMateriais();
   carregarAjudantes();
@@ -8050,6 +8076,7 @@ async function obConcluir(){
   }
   render(); uiPerfil();
   toast(' Bem-vindo ao AutônomoPro!');
+  talvezMostrarInstalar();
 }
 
 // Verificar se deve mostrar onboarding
@@ -8618,6 +8645,52 @@ function toastPagamentoRecebido(i){
 <script>
 (function(){try{if(!localStorage.getItem('sp_cookies'))document.getElementById('cookie-banner').style.display='';}catch(e){}})();
 function escolherCookies(v){try{localStorage.setItem('sp_cookies',v);}catch(e){}document.getElementById('cookie-banner').style.display='none';}
+</script>
+
+<script>
+// Tutorial instalar PWA
+let _promptInstalar=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_promptInstalar=e;const b=document.getElementById('btn-instalar-agora');if(b)b.style.display='flex';});
+window.addEventListener('appinstalled',()=>{try{localStorage.setItem('sp_instalar_feito','1')}catch(e){} fecha('m-instalar');});
+function jaInstalado(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;}
+function passosInstalar(){
+  const ua=navigator.userAgent||'';
+  const ios=/iPhone|iPad|iPod/i.test(ua);
+  const android=/Android/i.test(ua);
+  if(jaInstalado())return['Você já está usando o AutônomoPro instalado. É só abrir pelo ícone na tela inicial.'];
+  if(ios)return['Abra esta página no Safari.','Toque no botão Compartilhar, o quadradinho com seta pra cima.','Role e toque em “Adicionar à Tela de Início”.','Toque em “Adicionar”. Pronto: o ícone aparece na tela inicial.'];
+  if(android)return['Toque nos três pontinhos ⋮ no canto do Chrome.','Toque em “Instalar app” ou “Adicionar à tela inicial”.','Confirme em “Instalar”. Pronto: o ícone aparece na tela inicial.'];
+  return['No Android (Chrome): toque nos três pontinhos ⋮ e depois em “Instalar app”.','No iPhone (Safari): toque em Compartilhar e depois em “Adicionar à Tela de Início”.','Confirme e o ícone aparece na tela inicial.'];
+}
+function abrirTutorialInstalar(){
+  const box=document.getElementById('instalar-passos');
+  box.innerHTML=passosInstalar().map((t,i)=>'<div class="instalar-passo"><span class="instalar-num">'+(i+1)+'</span><span>'+t+'</span></div>').join('');
+  const b=document.getElementById('btn-instalar-agora');
+  b.style.display=(_promptInstalar&&!jaInstalado())?'flex':'none';
+  abre('m-instalar');
+}
+async function instalarAgora(){
+  if(!_promptInstalar)return;
+  _promptInstalar.prompt();
+  try{await _promptInstalar.userChoice;}catch(e){}
+  _promptInstalar=null;
+  document.getElementById('btn-instalar-agora').style.display='none';
+}
+function dispensarInstalar(){
+  try{localStorage.setItem('sp_instalar_dispensado',String(Date.now()))}catch(e){}
+  fecha('m-instalar');
+}
+function talvezMostrarInstalar(){
+  if(jaInstalado())return;
+  try{
+    if(localStorage.getItem('sp_instalar_feito')==='1')return;
+    const d=+localStorage.getItem('sp_instalar_dispensado')||0;
+    if(d&&Date.now()-d<14*24*60*60*1000)return;
+    if(localStorage.getItem('sp_instalar_mostrado')==='1')return;
+    localStorage.setItem('sp_instalar_mostrado','1');
+  }catch(e){}
+  setTimeout(()=>{if(!document.querySelector('.overlay.open'))abrirTutorialInstalar();},1200);
+}
 </script>
 </body>
 </html>
