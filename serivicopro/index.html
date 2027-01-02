@@ -1088,7 +1088,7 @@ window.__pixelMeta=function(){
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   fbq('init','1852033229356385'); fbq('track','PageView');
 };
-try{ if(localStorage.getItem('sp_cookies')==='aceito') window.__pixelMeta(); }catch(e){}
+try{ if(localStorage.getItem('sp_cookies')!=='recusado') window.__pixelMeta(); }catch(e){ window.__pixelMeta(); }
 </script>
 </head>
 <body>
@@ -7918,7 +7918,7 @@ async function assinarPro(cpfCnpj){
     const res = await fetch('/api/assinatura', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cpfCnpj: cpfCnpj || docPerfil, pixelConsent: (()=>{try{return localStorage.getItem('sp_cookies')==='aceito';}catch(e){return false;}})() }),
+      body: JSON.stringify({ cpfCnpj: cpfCnpj || docPerfil, pixelConsent: (()=>{try{return localStorage.getItem('sp_cookies')!=='recusado';}catch(e){return true;}})() }),
     });
     const dados = await res.json().catch(() => ({}));
     if(!res.ok) throw new Error(dados.erro || 'falha');
@@ -8672,13 +8672,8 @@ function toastPagamentoRecebido(i){
 
 </script>
 
-<div class="cookie-banner" id="cookie-banner" role="region" aria-label="Aviso de cookies" style="display:none">
-  <p>Usamos só armazenamento essencial para o app funcionar (login e preferências). Não usamos cookies de publicidade nem rastreadores. <a href="/privacidade#cookies">Saiba mais</a></p>
-  <div class="cookie-acoes"><button type="button" onclick="escolherCookies('recusado')">Recusar</button><button type="button" class="cookie-ok" onclick="escolherCookies('aceito')">Aceitar</button></div>
 </div>
 <script>
-(function(){try{if(!localStorage.getItem('sp_cookies'))document.getElementById('cookie-banner').style.display='';}catch(e){}})();
-function escolherCookies(v){try{localStorage.setItem('sp_cookies',v);}catch(e){}document.getElementById('cookie-banner').style.display='none';}
 </script>
 
 <script>

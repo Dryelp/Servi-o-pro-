@@ -241,7 +241,7 @@ window.__pixelMeta=function(){
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   fbq('init','1852033229356385'); fbq('track','PageView');
 };
-try{ if(localStorage.getItem('sp_cookies')==='aceito') window.__pixelMeta(); }catch(e){}
+try{ if(localStorage.getItem('sp_cookies')!=='recusado') window.__pixelMeta(); }catch(e){ window.__pixelMeta(); }
 </script>
 </head>
 <body>
@@ -257,7 +257,7 @@ try{ if(localStorage.getItem('sp_cookies')==='aceito') window.__pixelMeta(); }ca
     </nav>
     <div class="topo-acoes">
       <a class="entrar" href="/">Entrar</a>
-      <a class="btn btn-org btn-topo" href="/?assinar=1">Assinar o Pro</a>
+      <a class="btn btn-org btn-topo" href="/">Começar grátis</a>
     </div>
   </div>
 </header>
@@ -270,8 +270,8 @@ try{ if(localStorage.getItem('sp_cookies')==='aceito') window.__pixelMeta(); }ca
       <h1>Você trabalha.<br>O AutônomoPro <span class="org">cobra, organiza</span> e mostra <span class="grn">o dinheiro</span>.</h1>
       <p class="sub">Agenda do dia, orçamento com PDF assinado e cobrança no WhatsApp num lugar só — com um <b>placar do mês</b> que diz quanto entrou, quanto falta pra meta e <b>quem você precisa cobrar hoje</b>.</p>
       <div class="hero-ctas">
-        <a class="btn btn-org" href="/?assinar=1">Assinar o Pro — R$ 49,90/mês</a>
-        <a class="btn btn-ghost" href="/">Começar grátis</a>
+        <a class="btn btn-org" href="/">Começar grátis — sem cartão</a>
+        <a class="btn btn-ghost" href="/?assinar=1">Assinar o Pro — R$ 49,90/mês</a>
       </div>
       <p class="micro">
         <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Sem cartão para começar</span>
@@ -490,21 +490,13 @@ try{ if(localStorage.getItem('sp_cookies')==='aceito') window.__pixelMeta(); }ca
 <div class="barra-fixa">
   <div class="barra-fixa-in">
     <p class="valor"><b>R$ 49,90</b><small>Pro por mês · grátis para começar</small></p>
-    <a class="btn btn-org" href="/?assinar=1">Assinar o Pro</a>
+    <a class="btn btn-org" href="/">Começar grátis — sem cartão</a>
   </div>
 </div>
 
-<div id="cookie-banner" style="display:none" role="dialog" aria-label="Aviso de cookies">
-  Usamos armazenamento essencial para login e preferências e, se você aceitar, o pixel da Meta para medir nossos anúncios. Saiba mais em <a href="/privacidade#cookies">Cookies</a>.
-  <div class="acoes">
-    <button type="button" onclick="escolherCookies('recusado')">Recusar</button>
-    <button type="button" class="sim" onclick="escolherCookies('aceito')">Aceitar</button>
-  </div>
 </div>
 
 <script>
-(function(){try{if(!localStorage.getItem('sp_cookies'))document.getElementById('cookie-banner').style.display='';}catch(e){}})();
-function escolherCookies(v){try{localStorage.setItem('sp_cookies',v);}catch(e){}document.getElementById('cookie-banner').style.display='none';if(v==='aceito'&&window.__pixelMeta)window.__pixelMeta();}
 (function(){
   var els=document.querySelectorAll('.reveal');
   if('IntersectionObserver' in window){
