@@ -3,166 +3,586 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#080b12">
-<meta name="description" content="AutônomoPro: placar de dinheiro do mês, missões de cobrança, PDFs com assinatura e o assistente Seu dia para autônomos. Comece grátis ou assine o Pro por R$ 49,90/mês.">
+<meta name="theme-color" content="#070b14">
+<meta name="description" content="AutônomoPro: placar de dinheiro do mês, missões de cobrança, agenda do dia e PDFs com assinatura para autônomos. Comece grátis ou assine o Pro por R$ 49,90/mês.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="/icon-192.png" type="image/png">
 <title>AutônomoPro — saiba quanto entrou, quanto falta e o que cobrar hoje</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#080b12;--sur:rgba(15,23,42,.72);--bor:rgba(148,163,184,.16);--org:#f97316;--org2:#ea580c;--cyn:#22d3ee;--grn:#34d399;--red:#f87171;--txt:#e2e8f0;--mut:#94a3b8}
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{overflow-x:hidden;max-width:100vw}
-  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--txt);line-height:1.55;background:radial-gradient(560px 380px at 88% -6%,rgba(249,115,22,.16),transparent 62%),radial-gradient(520px 420px at -12% 32%,rgba(34,211,238,.10),transparent 62%),var(--bg);min-height:100vh;padding:24px 16px 110px}
-  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px);background-size:24px 24px;-webkit-mask-image:radial-gradient(720px 520px at 50% 0%,#000 30%,transparent 78%);mask-image:radial-gradient(720px 520px at 50% 0%,#000 30%,transparent 78%)}
-  .wrap{position:relative;max-width:680px;margin:0 auto}
-  .kicker{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:.22em;color:var(--cyn);text-transform:uppercase}
-  h1{font-size:clamp(1.65rem,6vw,2.35rem);font-weight:800;letter-spacing:-.02em;line-height:1.18;margin:8px 0 10px}
-  h1 .org{color:var(--org)}
-  .sub{font-size:.98rem;color:#cbd5e1;margin-bottom:18px}
-  .card{background:var(--sur);border:1px solid var(--bor);border-radius:16px;padding:16px;margin-bottom:12px;backdrop-filter:blur(10px) saturate(1.3);box-shadow:0 18px 44px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.05)}
-  .rotulo{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
-  .placar{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:700;color:var(--grn);line-height:1.15;margin:2px 0}
-  .meta{font-size:.85rem;color:#cbd5e1}
-  .barra{height:8px;border-radius:99px;background:rgba(148,163,184,.18);margin:10px 0 6px;overflow:hidden}
-  .barra i{display:block;height:100%;width:83%;border-radius:99px;background:linear-gradient(90deg,var(--org),var(--grn))}
-  .exemplo{font-size:.72rem;color:var(--mut)}
-  .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-  .num{border:1px solid var(--bor);border-radius:12px;padding:10px;min-width:0}
-  .num b{font-family:'JetBrains Mono',monospace;font-size:.98rem;display:block;white-space:nowrap}
-  .num span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
-  .missao{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--bor);border-radius:12px;padding:11px 12px;margin-top:8px}
-  .missao b{font-size:.9rem;display:block}
-  .missao small{color:var(--mut);font-size:.78rem}
-  .missao .valor{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--org);white-space:nowrap}
-  h2{font-size:1.08rem;font-weight:800;margin:22px 0 10px}
-  .feat{display:grid;grid-template-columns:1fr;gap:8px}
-  @media(min-width:560px){.feat{grid-template-columns:1fr 1fr}}
-  .feat .card{margin:0;padding:14px}
-  .feat b{display:block;font-size:.94rem;margin-bottom:4px}
-  .feat p{font-size:.85rem;color:#cbd5e1}
-  .preco{text-align:center;padding:20px 16px}
-  .preco .valor{font-family:'JetBrains Mono',monospace;font-size:2.1rem;font-weight:700}
-  .preco .valor small{font-size:.95rem;color:var(--mut)}
-  .preco ul{list-style:none;text-align:left;max-width:340px;margin:14px auto 4px;font-size:.9rem;color:#cbd5e1}
-  .preco li{padding:5px 0 5px 24px;position:relative}
-  .preco li::before{content:"✓";position:absolute;left:2px;color:var(--grn);font-weight:800}
-  .cta{display:block;text-align:center;background:var(--org);color:#fff;font-weight:800;font-size:1rem;padding:15px 20px;border-radius:12px;text-decoration:none;min-height:52px;margin-top:14px}
-  .cta:hover{background:var(--org2)}
-  .cta2{display:block;text-align:center;background:transparent;color:var(--txt);border:1px solid var(--bor);font-weight:700;font-size:.95rem;padding:13px 20px;border-radius:12px;text-decoration:none;min-height:48px;margin-top:10px}
-  .passos{font-size:.88rem;color:#cbd5e1}
-  .passos li{margin:0 0 8px 18px}
-  .nota{font-size:.8rem;color:var(--mut);margin-top:10px;text-align:center}
-  footer{margin-top:26px;font-size:.82rem;color:var(--mut);text-align:center}
-  footer a{color:var(--cyn);text-decoration:none}
-  a:focus-visible{outline:2px solid var(--org);outline-offset:2px}
-  .faq details{border:1px solid var(--bor);border-radius:12px;padding:12px 14px;margin-top:8px;background:var(--sur)}
-  .faq summary{font-weight:700;font-size:.92rem;cursor:pointer;min-height:24px}
-  .faq p{font-size:.87rem;color:#cbd5e1;margin-top:8px}
-  .fixo{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(8,11,18,.92);backdrop-filter:blur(12px);border-top:1px solid var(--bor);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-  .fixo .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px}
-  .fixo .preco-fixo{font-family:'JetBrains Mono',monospace;font-weight:700;white-space:nowrap}
-  .fixo .preco-fixo small{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:.68rem;color:var(--mut)}
-  .fixo a{flex:1;text-align:center;background:var(--org);color:#fff;font-weight:800;padding:14px 16px;border-radius:12px;text-decoration:none;min-height:50px}
-  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:root{
+  --bg:#070b14;--bg2:#0a101f;--sur:#0d1526;--sur2:#111c33;
+  --bor:rgba(148,163,184,.18);--bor2:rgba(148,163,184,.30);
+  --org:#ff6a00;--org2:#ff8a2a;--cyn:#22d3ee;--grn:#2ee06f;--red:#ff5c5c;--amb:#ffb02e;
+  --txt:#f1f5fb;--mut:#a7b6ca;--mut2:#7e90a9;
+  --ease:cubic-bezier(.2,0,0,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+html,body{overflow-x:hidden;max-width:100vw}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--txt);line-height:1.55;background:var(--bg);padding-bottom:96px}
+::selection{background:var(--org);color:#fff}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyn);outline-offset:3px;border-radius:6px}
+.mono{font-family:'JetBrains Mono',monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 
-  .cookie-banner{box-sizing:border-box;max-width:calc(100vw - 24px);position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9999;background:rgba(10,15,26,.96);color:#e2e8f0;border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:14px;box-shadow:0 18px 44px rgba(0,0,0,.45);backdrop-filter:blur(12px);font-size:.85rem;line-height:1.5}
-  .cookie-banner p{margin:0 0 10px}
-  .cookie-banner a{color:#22d3ee}
-  .cookie-acoes{display:flex;gap:8px}
-  .cookie-acoes button{flex:1;min-height:44px;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:transparent;color:#e2e8f0;font:inherit;font-weight:700;cursor:pointer}
-  .cookie-acoes .cookie-ok{background:#f97316;border-color:#f97316;color:#fff}
-  @media(min-width:640px){.cookie-banner{left:auto;max-width:420px}}
+/* ---------- fundo tecnológico ---------- */
+.ceu{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ceu::before{content:"";position:absolute;inset:0;
+  background:
+   radial-gradient(720px 460px at 82% -6%,rgba(255,106,0,.30),transparent 62%),
+   radial-gradient(640px 520px at -10% 22%,rgba(34,211,238,.16),transparent 62%),
+   radial-gradient(520px 380px at 55% 108%,rgba(46,224,111,.10),transparent 65%)}
+.ceu::after{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(148,163,184,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.055) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(90% 70% at 50% 0%,#000 30%,transparent 78%);
+          mask-image:radial-gradient(90% 70% at 50% 0%,#000 30%,transparent 78%)}
+
+/* ---------- topo ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(7,11,20,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--bor)}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:14px;height:64px}
+.marca{font-weight:800;font-size:1.22rem;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:9px}
+.marca i{width:11px;height:11px;border-radius:3px;background:linear-gradient(135deg,var(--org),var(--amb));box-shadow:0 0 16px rgba(255,106,0,.75);flex:none}
+.marca span{color:var(--org)}
+.nav{display:none;gap:28px}
+.nav a{color:var(--mut);text-decoration:none;font-weight:600;font-size:.95rem}
+.nav a:hover{color:var(--txt)}
+.topo-acoes{display:flex;align-items:center;gap:10px}
+.entrar{color:var(--mut);font-weight:700;text-decoration:none;font-size:.95rem;padding:10px 6px}
+.entrar:hover{color:var(--txt)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:800;border-radius:14px;min-height:52px;padding:14px 24px;font-size:1rem;transition:transform .15s var(--ease),box-shadow .15s var(--ease),background .15s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn-org{background:linear-gradient(180deg,var(--org2),var(--org));color:#fff;box-shadow:0 12px 32px rgba(255,106,0,.38),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn-org:hover{box-shadow:0 16px 40px rgba(255,106,0,.5),inset 0 1px 0 rgba(255,255,255,.28);transform:translateY(-1px)}
+.btn-ghost{background:rgba(148,163,184,.08);border:1px solid var(--bor2);color:var(--txt)}
+.btn-ghost:hover{background:rgba(148,163,184,.15)}
+.btn-topo{min-height:44px;padding:10px 18px;font-size:.95rem;border-radius:12px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:52px 0 64px}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:48px;align-items:center}
+.hero-grid>*{min-width:0}
+.selo{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(46,224,111,.4);background:rgba(46,224,111,.09);color:#8ff5b4;font-weight:700;font-size:.82rem;padding:7px 13px;border-radius:99px;margin-bottom:20px}
+.selo i{width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 10px var(--grn);flex:none}
+h1{overflow-wrap:break-word;font-size:clamp(2.2rem,10.5vw,4.3rem);font-weight:800;letter-spacing:-.032em;line-height:1.04}
+h1 .org{color:var(--org)}
+h1 .grn{color:var(--grn)}
+.sub{font-size:clamp(1.02rem,2.4vw,1.22rem);color:#c6d3e4;margin:20px 0 28px;max-width:34em}
+.sub b{color:var(--txt)}
+.hero-ctas{display:flex;flex-direction:column;gap:12px}
+.hero-ctas .btn{width:100%;font-size:1.06rem;min-height:58px}
+.micro{font-size:.86rem;color:var(--mut);margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 16px}
+.micro span{display:inline-flex;align-items:center;gap:6px}
+.micro svg{flex:none}
+
+/* ---------- celular vivo ---------- */
+.palco{position:relative;display:flex;justify-content:center;padding:6px 0 18px}
+.palco::before{content:"";position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,106,0,.34),transparent 66%);filter:blur(10px);top:6%}
+.fone{position:relative;width:min(340px,86vw);border-radius:44px;padding:11px;background:linear-gradient(160deg,#2a3852,#0b1220 55%);border:1px solid rgba(190,210,240,.28);box-shadow:0 44px 90px rgba(0,0,0,.62),0 0 0 6px rgba(10,16,31,.55),0 0 70px rgba(255,106,0,.20);transform:rotate(1.6deg)}
+.tela{border-radius:35px;overflow:hidden;background:radial-gradient(340px 220px at 88% -4%,rgba(255,106,0,.28),transparent 62%),radial-gradient(300px 240px at -12% 30%,rgba(34,211,238,.14),transparent 62%),#0a101f;padding:20px 18px 18px;position:relative}
+.tela::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px);background-size:26px 26px;pointer-events:none}
+.tela>*{position:relative;z-index:1}
+.notch{width:96px;height:24px;background:#05080f;border-radius:99px;margin:0 auto 16px}
+.ola{font-size:.86rem;color:var(--mut);font-weight:600}
+.ola b{color:var(--txt);font-size:1.02rem;display:block;letter-spacing:-.01em}
+.placar-card{margin-top:14px;border:1px solid rgba(255,138,42,.35);background:linear-gradient(160deg,rgba(255,106,0,.14),rgba(13,21,38,.72) 58%);border-radius:20px;padding:16px;box-shadow:0 16px 36px rgba(0,0,0,.35)}
+.rotulo{font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--amb)}
+.placar{font-family:'JetBrains Mono',monospace;font-size:2.15rem;font-weight:800;color:var(--grn);letter-spacing:-.03em;line-height:1.12;text-shadow:0 0 26px rgba(46,224,111,.4)}
+.meta-linha{display:flex;justify-content:space-between;font-size:.8rem;color:#c6d3e4;margin-top:2px}
+.meta-linha b{color:var(--org2);font-family:'JetBrains Mono',monospace}
+.barra{height:9px;border-radius:99px;background:rgba(148,163,184,.2);margin:10px 0 4px;overflow:hidden}
+.barra i{display:block;height:100%;width:83%;border-radius:99px;background:linear-gradient(90deg,var(--org),var(--amb) 55%,var(--grn));box-shadow:0 0 14px rgba(255,176,46,.65);animation:crescer .9s var(--ease)}
+@keyframes crescer{from{width:0}}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.num{background:rgba(148,163,184,.07);border:1px solid var(--bor);border-radius:14px;padding:9px 10px;min-width:0}
+.num small{display:block;font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut2);white-space:nowrap}
+.num b{font-family:'JetBrains Mono',monospace;font-size:.92rem;white-space:nowrap}
+.num .vermelho{color:var(--red)} .num .verde{color:var(--grn)}
+.missoes{margin-top:14px}
+.missoes h3{font-size:.92rem;letter-spacing:-.01em;margin-bottom:9px}
+.missao{display:flex;align-items:center;gap:11px;background:rgba(17,28,51,.78);border:1px solid var(--bor);border-radius:16px;padding:11px 12px;margin-bottom:8px}
+.missao .ic{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center}
+.ic-red{background:rgba(255,92,92,.14);color:var(--red)}
+.ic-cyn{background:rgba(34,211,238,.13);color:var(--cyn)}
+.missao p{font-size:.84rem;font-weight:700;line-height:1.3;min-width:0}
+.missao p small{display:block;color:var(--mut);font-weight:600;font-size:.74rem}
+.missao .valor{margin-left:auto;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:.88rem;white-space:nowrap}
+.missao .valor.vermelho{color:var(--red)} .missao .valor.ciano{color:var(--cyn)}
+.nivel{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--mut);margin-top:4px}
+.nivel b{color:var(--amb)}
+.exemplo{font-size:.68rem;color:var(--mut2);text-align:center;margin-top:12px}
+.flutua{position:absolute;z-index:2;display:flex;align-items:center;gap:9px;background:rgba(13,21,38,.92);border:1px solid var(--bor2);border-radius:16px;padding:10px 14px;box-shadow:0 20px 44px rgba(0,0,0,.5);backdrop-filter:blur(8px);font-size:.82rem;font-weight:700;line-height:1.3}
+.flutua small{display:block;color:var(--mut);font-weight:600;font-size:.72rem}
+.flutua .mono{font-weight:800}
+.f-recebeu{left:-4px;bottom:64px;transform:rotate(-2deg)}
+.f-recebeu .mono{color:var(--grn)}
+.f-atraso{right:-4px;top:52px;transform:rotate(2deg)}
+.f-atraso .mono{color:var(--red)}
+.ponto{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center}
+.p-grn{background:rgba(46,224,111,.15);color:var(--grn)}
+.p-red{background:rgba(255,92,92,.15);color:var(--red)}
+
+/* ---------- faixa ---------- */
+.faixa{border-block:1px solid var(--bor);background:rgba(13,21,38,.55)}
+.faixa-in{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;padding:18px 0;font-weight:700;color:#c6d3e4;font-size:.95rem;text-align:center}
+.faixa-in span{display:inline-flex;align-items:center;gap:8px}
+.faixa-in i{width:6px;height:6px;border-radius:50%;background:var(--org);flex:none}
+
+/* ---------- seções ---------- */
+section{padding:72px 0}
+.kicker{color:var(--org2);font-weight:800;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+h2{font-size:clamp(1.85rem,5vw,2.9rem);font-weight:800;letter-spacing:-.028em;line-height:1.1;max-width:17em}
+h2 .org{color:var(--org)} h2 .grn{color:var(--grn)} h2 .cyn{color:var(--cyn)}
+.lead{color:var(--mut);font-size:1.06rem;margin-top:14px;max-width:38em}
+
+/* dor */
+.dores{margin-top:44px;border-top:1px solid var(--bor)}
+.dor{display:grid;gap:6px;padding:26px 4px;border-bottom:1px solid var(--bor);align-items:center}
+.dor .grande{font-family:'JetBrains Mono',monospace;font-size:clamp(1.7rem,5vw,2.5rem);font-weight:800;letter-spacing:-.03em}
+.dor .grande.vermelho{color:var(--red)} .dor .grande.ambar{color:var(--amb)} .dor .grande.ciano{color:var(--cyn)}
+.dor h3{font-size:1.16rem;letter-spacing:-.01em}
+.dor p{color:var(--mut);max-width:36em}
+
+/* produto vivo */
+.vivo{background:linear-gradient(180deg,transparent,rgba(13,21,38,.65) 12%,rgba(13,21,38,.65) 88%,transparent);position:relative}
+.bloco{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;align-items:center;padding:44px 0}
+.bloco>*{min-width:0}
+.bloco + .bloco{border-top:1px solid var(--bor)}
+.bloco h3{font-size:clamp(1.45rem,4vw,2rem);font-weight:800;letter-spacing:-.024em;line-height:1.14}
+.bloco h3 .org{color:var(--org)} .bloco h3 .grn{color:var(--grn)} .bloco h3 .cyn{color:var(--cyn)}
+.bloco p{color:var(--mut);margin-top:12px;max-width:34em;font-size:1.02rem}
+.lista{list-style:none;margin-top:18px;display:grid;gap:10px}
+.lista li{display:flex;gap:10px;align-items:flex-start;font-weight:600;color:#d7e1ee}
+.lista svg{flex:none;margin-top:3px}
+.mini{border:1px solid var(--bor2);border-radius:24px;background:linear-gradient(165deg,var(--sur2),var(--sur) 60%);padding:20px;box-shadow:0 30px 60px rgba(0,0,0,.42);position:relative;overflow:hidden}
+.mini::before{content:"";position:absolute;inset:0;background:radial-gradient(320px 180px at 90% -10%,rgba(255,106,0,.22),transparent 62%);pointer-events:none}
+.mini>*{position:relative}
+.mini-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.mini-cab b{font-size:1rem;letter-spacing:-.01em}
+.tag{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:99px}
+.tag-org{background:rgba(255,106,0,.15);color:var(--org2)}
+.tag-grn{background:rgba(46,224,111,.14);color:#8ff5b4}
+.tag-cyn{background:rgba(34,211,238,.13);color:var(--cyn)}
+.linha-dia{display:flex;gap:13px;padding:13px 0;border-top:1px solid var(--bor)}
+.linha-dia:first-of-type{border-top:0}
+.hora{font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--cyn);font-size:.92rem;flex:none;width:52px;padding-top:1px}
+.linha-dia p{margin:0;color:var(--txt);font-weight:700;font-size:.96rem}
+.linha-dia p small{display:block;color:var(--mut);font-weight:600;font-size:.82rem}
+.linha-dia .valor{margin-left:auto;font-family:'JetBrains Mono',monospace;font-weight:800;white-space:nowrap}
+.zap{background:#0b1f16;border:1px solid rgba(46,224,111,.3);border-radius:18px;padding:16px}
+.zap p{margin:0;color:#d9f5e3;font-size:.96rem}
+.zap .pix{margin-top:12px;background:rgba(46,224,111,.1);border:1px dashed rgba(46,224,111,.45);border-radius:12px;padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:#8ff5b4;word-break:break-all}
+.pdf{background:#f6f8fc;color:#14213a;border-radius:18px;padding:20px}
+.pdf .pdf-topo{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #e3eaf4;padding-bottom:12px}
+.pdf b{letter-spacing:-.01em}
+.pdf small{color:#5b6b82;display:block}
+.pdf .total{font-family:'JetBrains Mono',monospace;font-size:1.7rem;font-weight:800;color:#0d7a3e}
+.pdf-linhas{padding:12px 0;font-size:.92rem;color:#33465f;display:grid;gap:6px}
+.pdf-linhas div{display:flex;justify-content:space-between;gap:14px}
+.assinatura{border-top:1px solid #dbe4f0;padding-top:10px;display:flex;justify-content:space-between;align-items:flex-end}
+.assinatura .nome{font-family:'Segoe Script','Brush Script MT',cursive;font-size:1.35rem;color:#1c3d6e;transform:rotate(-3deg)}
+.assinatura small{color:#5b6b82}
+
+/* como funciona */
+.passos{display:grid;gap:16px;margin-top:44px}
+.passo{border:1px solid var(--bor);border-radius:22px;padding:26px;background:rgba(13,21,38,.6)}
+.passo .n{font-family:'JetBrains Mono',monospace;font-size:2.6rem;font-weight:800;color:transparent;-webkit-text-stroke:1.6px var(--org);line-height:1}
+.passo h3{font-size:1.18rem;margin:14px 0 8px;letter-spacing:-.01em}
+.passo p{color:var(--mut)}
+
+/* preço */
+.preco-grid{display:grid;gap:18px;margin-top:44px;align-items:stretch}
+.plano{border:1px solid var(--bor);border-radius:26px;padding:30px;background:rgba(13,21,38,.6);display:flex;flex-direction:column}
+.plano.pro{border-color:rgba(255,138,42,.55);background:linear-gradient(165deg,rgba(255,106,0,.16),rgba(13,21,38,.9) 55%);box-shadow:0 34px 70px rgba(255,106,0,.16);position:relative}
+.plano .nome{font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.8rem;color:var(--mut)}
+.plano.pro .nome{color:var(--org2)}
+.preco{font-family:'JetBrains Mono',monospace;font-size:3rem;font-weight:800;letter-spacing:-.035em;margin:10px 0 2px}
+.preco small{font-size:1rem;color:var(--mut);font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;letter-spacing:0}
+.plano .desc{color:var(--mut);margin-bottom:20px}
+.plano ul{list-style:none;display:grid;gap:11px;margin-bottom:28px}
+.plano li{display:flex;gap:10px;align-items:flex-start;font-weight:600;color:#d7e1ee}
+.plano li svg{flex:none;margin-top:3px}
+.plano .btn{margin-top:auto;width:100%}
+.mais-vendido{position:absolute;top:-14px;right:22px;background:linear-gradient(180deg,var(--org2),var(--org));color:#fff;font-weight:800;font-size:.78rem;padding:6px 14px;border-radius:99px;box-shadow:0 10px 24px rgba(255,106,0,.45)}
+
+/* faq */
+.faq{margin-top:40px;border-top:1px solid var(--bor);max-width:820px}
+details{border-bottom:1px solid var(--bor)}
+summary{cursor:pointer;list-style:none;padding:20px 36px 20px 2px;font-weight:800;font-size:1.05rem;position:relative;letter-spacing:-.01em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:1.5rem;color:var(--org);font-weight:800}
+details[open] summary::after{content:"–"}
+details p{color:var(--mut);padding:0 2px 22px;max-width:44em}
+
+/* final */
+.final{position:relative;text-align:center;padding:88px 0 76px}
+.final h2{margin:0 auto;max-width:15em}
+.final .lead{margin:16px auto 30px}
+.final .btn{min-height:60px;padding:16px 36px;font-size:1.08rem}
+
+footer{border-top:1px solid var(--bor);padding:36px 0 44px;color:var(--mut);font-size:.92rem}
+.rodape{display:grid;gap:18px}
+.rodape a{color:var(--mut);text-decoration:none;font-weight:600}
+.rodape a:hover{color:var(--txt)}
+.rodape-links{display:flex;flex-wrap:wrap;gap:10px 24px}
+
+/* barra fixa mobile */
+.barra-fixa{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(7,11,20,.9);backdrop-filter:blur(14px);border-top:1px solid var(--bor2);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.barra-fixa-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.barra-fixa .valor{line-height:1.2}
+.barra-fixa .valor b{font-family:'JetBrains Mono',monospace;font-size:1.18rem}
+.barra-fixa .valor small{display:block;color:var(--mut);font-size:.74rem;font-weight:600}
+.barra-fixa .btn{flex:1;min-height:54px;white-space:nowrap;padding:14px 12px}
+
+/* cookies */
+#cookie-banner{position:fixed;left:16px;right:16px;bottom:104px;z-index:70;background:rgba(13,21,38,.97);border:1px solid var(--bor2);border-radius:18px;padding:16px;box-shadow:0 24px 50px rgba(0,0,0,.55);font-size:.9rem;color:#d7e1ee}
+#cookie-banner a{color:var(--cyn)}
+#cookie-banner .acoes{display:flex;gap:10px;margin-top:12px}
+#cookie-banner button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--bor2);background:transparent;color:var(--txt);font-weight:800;font-family:inherit;cursor:pointer}
+#cookie-banner button.sim{background:var(--org);border-color:var(--org);color:#fff}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
+.reveal.visivel{opacity:1;transform:none}
+
+@media(min-width:760px){
+  .nav{display:flex}
+  .hero{padding:76px 0 88px}
+  .hero-grid{grid-template-columns:1.05fr .95fr;gap:36px}
+  .hero-ctas{flex-direction:row}
+  .hero-ctas .btn{width:auto}
+  .dor{grid-template-columns:250px 1fr;gap:28px}
+  .bloco{grid-template-columns:1fr 1fr;gap:56px}
+  .bloco.invertido .bloco-txt{order:2}
+  .passos{grid-template-columns:repeat(3,1fr)}
+  .preco-grid{grid-template-columns:1fr 1.08fr;max-width:920px}
+  .rodape{grid-template-columns:1.2fr .8fr;align-items:start}
+  body{padding-bottom:0}
+  .barra-fixa{display:none}
+  #cookie-banner{left:auto;right:24px;bottom:24px;max-width:400px}
+}
+@media(max-width:520px){.entrar{display:none}.btn-topo{padding:10px 14px}}
+@media(max-width:420px){
+  .flutua{font-size:.76rem;padding:8px 11px}
+  .f-recebeu{left:-2px;bottom:52px}
+  .f-atraso{right:-2px;top:44px}
+  .placar{font-size:1.95rem}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  .barra i{animation:none}
+  .btn{transition:none}
+}
 </style>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
-<main class="wrap">
-  <div class="kicker">AutônomoPro</div>
-  <h1>Saiba quanto entrou, quanto falta pra meta e <span class="org">o que cobrar hoje</span>.</h1>
-  <p class="sub">O sistema do autônomo que mostra dinheiro, não burocracia: placar do mês, missões de cobrança com valor e documentos profissionais com a sua assinatura.</p>
-  <a class="cta" href="/?assinar=1" style="margin:0 0 10px">Assinar o Pro — R$ 49,90/mês</a>
-  <a class="cta2" href="/" style="margin:0 0 18px">Começar grátis</a>
 
-  <section class="card" aria-label="Exemplo do placar do mês">
-    <div class="rotulo">Recebido este mês</div>
-    <div class="placar">R$ 12.450,00</div>
-    <div class="meta">Meta de R$ 15.000,00 — faltam <strong>R$ 2.550,00</strong></div>
-    <div class="barra" aria-hidden="true"><i></i></div>
-    <div class="exemplo">83% da meta · valores de exemplo</div>
-    <div class="nums">
-      <div class="num"><span>Pra receber</span><b>R$ 3.180</b></div>
-      <div class="num"><span>Atrasado</span><b style="color:var(--red)">R$ 964</b></div>
-      <div class="num"><span>Amanhã</span><b>R$ 720</b></div>
+<header>
+  <div class="wrap topo">
+    <a class="marca" href="/"><i></i>Autônomo<span>Pro</span></a>
+    <nav class="nav">
+      <a href="#produto">O produto</a>
+      <a href="#como">Como funciona</a>
+      <a href="#preco">Preço</a>
+      <a href="#faq">Dúvidas</a>
+    </nav>
+    <div class="topo-acoes">
+      <a class="entrar" href="/">Entrar</a>
+      <a class="btn btn-org btn-topo" href="/?assinar=1">Assinar o Pro</a>
     </div>
-  </section>
-
-  <section class="card" aria-label="Exemplo de missões do dia">
-    <div class="rotulo">Seu dia — missões com valor</div>
-    <div class="missao"><div><b>Cobrar cobrança atrasada</b><small>Mensagem pronta no WhatsApp</small></div><div class="valor">R$ 964</div></div>
-    <div class="missao"><div><b>Confirmar serviço de amanhã</b><small>Cliente e horário na tela</small></div><div class="valor">R$ 720</div></div>
-    <div class="exemplo" style="margin-top:8px">Exemplo ilustrativo. No seu app, as missões nascem dos seus serviços reais.</div>
-  </section>
-
-  <h2>O que o AutônomoPro faz por você</h2>
-  <div class="feat">
-    <section class="card"><b>Placar de dinheiro</b><p>Quanto entrou no mês, barra da meta, pra receber, atrasado e amanhã — sem repetir a mesma informação em três lugares.</p></section>
-    <section class="card"><b>Assistente Seu dia</b><p>As prioridades do dia em ordem, com valor e botão direto pra resolver: cobrar, confirmar, executar.</p></section>
-    <section class="card"><b>PDFs com assinatura</b><p>Recibo, orçamento e relatório de serviço profissionais, com sua logo e assinatura desenhada no celular.</p></section>
-    <section class="card"><b>Agenda que obedece</b><p>Toque num dia e veja só os serviços dele, numerados por horário. Toque no serviço e veja só o detalhe dele.</p></section>
   </div>
+</header>
 
-  <h2>Plano Pro</h2>
-  <section class="card preco">
-    <div class="rotulo">Tudo liberado</div>
-    <div class="valor">R$ 49,90<small>/mês</small></div>
-    <ul>
-      <li>Serviços, clientes e orçamentos ilimitados</li>
-      <li>Todos os módulos extras</li>
-      <li>Relatórios PDF completos</li>
-      <li>Suporte prioritário via WhatsApp</li>
-    </ul>
-    <a class="cta" href="/?assinar=1">Assinar agora</a>
-    <a class="cta2" href="/">Começar grátis</a>
-    <p class="nota">Conta rápida com Google ou e-mail primeiro — leva segundos. Depois você paga no Pix copia-e-cola dentro do app ou no cartão com renovação mensal automática. Nada é cobrado sem o seu clique final no pagamento.</p>
-  </section>
+<div class="hero">
+  <div class="ceu"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="selo"><i></i>Feito para quem vive de serviço</span>
+      <h1>Você trabalha.<br>O AutônomoPro <span class="org">cobra, organiza</span> e mostra <span class="grn">o dinheiro</span>.</h1>
+      <p class="sub">Agenda do dia, orçamento com PDF assinado e cobrança no WhatsApp num lugar só — com um <b>placar do mês</b> que diz quanto entrou, quanto falta pra meta e <b>quem você precisa cobrar hoje</b>.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-org" href="/?assinar=1">Assinar o Pro — R$ 49,90/mês</a>
+        <a class="btn btn-ghost" href="/">Começar grátis</a>
+      </div>
+      <p class="micro">
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Sem cartão para começar</span>
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Pix ou cartão recorrente</span>
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Cancela no próprio app</span>
+      </p>
+    </div>
 
-  <h2>Como funciona</h2>
-  <section class="card">
-    <ol class="passos">
-      <li><strong>Crie sua conta</strong> com Google ou e-mail.</li>
-      <li><strong>Assine o Pro</strong> no Pix ou cartão, ou comece no plano grátis e faça upgrade quando quiser — o pagamento é o mesmo.</li>
-      <li><strong>Use na hora:</strong> o Pro libera automaticamente assim que o pagamento confirma.</li>
-    </ol>
-  </section>
-
-
-  <details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">Coloque na tela inicial</summary>
-    <p>Depois de criar sua conta, coloque o atalho no celular e abra igual aplicativo:</p>
-    <ol class="passos">
-      <li><strong>Android:</strong> no Chrome, toque nos três pontinhos ⋮ e em “Instalar app”.</li>
-      <li><strong>iPhone:</strong> no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”.</li>
-      <li>Confirme e pronto: o ícone do AutônomoPro fica na tela inicial.</li>
-    </ol>
-    <a class="cta2" href="/">Abrir o AutônomoPro</a>
-  </details>
-  <h2>Perguntas frequentes</h2>
-  <div class="faq">
-    <details><summary>Como pago o Pro?</summary><p>No Pix, com QR Code ou copia-e-cola dentro do app, ou no cartão de crédito com renovação mensal automática. A cobrança é processada pela Asaas e o Pro libera assim que o pagamento confirma.</p></details>
-    <details><summary>Posso começar grátis?</summary><p>Pode. O plano grátis tem limites de quantidade e você faz upgrade quando quiser — o pagamento é o mesmo.</p></details>
-    <details><summary>E se eu cancelar?</summary><p>O Pro continua até o fim do período já pago e depois a conta volta ao grátis. Seus dados não são apagados.</p></details>
-    <details><summary>Meus dados ficam presos no app?</summary><p>Não. Os dados que você cadastra são seus e o suporte ajuda pelo WhatsApp se precisar de qualquer coisa.</p></details>
+    <div class="palco">
+      <div class="flutua f-atraso">
+        <span class="ponto p-red"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span>Cobrança vencida<small>Padaria do Bairro · 12 dias</small></span>
+        <span class="mono">R$ 964</span>
+      </div>
+      <div class="fone">
+        <div class="tela">
+          <div class="notch"></div>
+          <p class="ola">Bom dia,<b>Rafael Manutenções</b></p>
+          <div class="placar-card">
+            <p class="rotulo">Janeiro · entrou</p>
+            <p class="placar">R$ 12.450</p>
+            <p class="meta-linha"><span>Meta R$ 15.000 · faltam R$ 2.550</span><b>83%</b></p>
+            <div class="barra"><i id="barra-meta"></i></div>
+            <div class="nums">
+              <div class="num"><small>Pra receber</small><b>R$ 3.180</b></div>
+              <div class="num"><small>Atrasado</small><b class="vermelho">R$ 964</b></div>
+              <div class="num"><small>Amanhã</small><b class="verde">R$ 720</b></div>
+            </div>
+          </div>
+          <div class="missoes">
+            <h3>Seu dia</h3>
+            <div class="missao">
+              <span class="ic ic-red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v13m0 0 4.5-4.5M12 16 7.5 11.5"/><path d="M4 20h16"/></svg></span>
+              <p>Cobrar atrasado<small>Padaria do Bairro · toque e abra o WhatsApp</small></p>
+              <span class="valor vermelho">R$ 964</span>
+            </div>
+            <div class="missao">
+              <span class="ic ic-cyn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+              <p>Confirmar amanhã 08:00<small>Maria Fernanda · instalação</small></p>
+              <span class="valor ciano">R$ 720</span>
+            </div>
+            <p class="nivel">Nível <b>Diamante</b> · 18 dias seguidos usando</p>
+          </div>
+          <p class="exemplo">Tela de demonstração com valores de exemplo</p>
+        </div>
+      </div>
+      <div class="flutua f-recebeu">
+        <span class="ponto p-grn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg></span>
+        <span>Pix recebido<small>agora mesmo</small></span>
+        <span class="mono">+ R$ 720</span>
+      </div>
+    </div>
   </div>
-  <footer>AutônomoPro — gestão para autônomos<br>Responsável pelo serviço e suporte: <a href="mailto:andryelp09@gmail.com">andryelp09@gmail.com</a> · <a href="https://wa.me/5533999129384" target="_blank" rel="noopener">WhatsApp de suporte</a><br><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a> · <a href="/privacidade#cookies">Cookies</a></footer>
-  <div class="fixo"><div class="in"><div class="preco-fixo">R$ 49,90<small>Pro por mês · Pix ou cartão</small></div><a href="/?assinar=1">Assinar agora</a></div></div>
-</main>
-
-<div class="cookie-banner" id="cookie-banner" role="region" aria-label="Aviso de cookies" style="display:none">
-  <p>Usamos só armazenamento essencial para o app funcionar (login e preferências). Não usamos cookies de publicidade nem rastreadores. <a href="/privacidade#cookies">Saiba mais</a></p>
-  <div class="cookie-acoes"><button type="button" onclick="escolherCookies('recusado')">Recusar</button><button type="button" class="cookie-ok" onclick="escolherCookies('aceito')">Aceitar</button></div>
 </div>
+
+<div class="faixa">
+  <div class="wrap faixa-in">
+    <span><i></i>Placar do mês e meta</span>
+    <span><i></i>Cobrança no WhatsApp</span>
+    <span><i></i>PDF com assinatura</span>
+    <span><i></i>Agenda do dia</span>
+    <span><i></i>Funciona no celular, sem instalar loja</span>
+  </div>
+</div>
+
+<section>
+  <div class="wrap reveal">
+    <p class="kicker">O problema</p>
+    <h2>O serviço você sabe fazer. <span class="org">O dinheiro</span> é que escapa.</h2>
+    <div class="dores">
+      <div class="dor">
+        <p class="grande vermelho">R$ 964</p>
+        <div><h3>Cliente que “vai pagar amanhã” há 12 dias</h3>
+        <p>Sem lembrete, cobrança vira vergonha — e vergonha não paga boleto. O AutônomoPro coloca o atrasado na sua frente, com a mensagem pronta no WhatsApp.</p></div>
+      </div>
+      <div class="dor">
+        <p class="grande ambar">83%</p>
+        <div><h3>Fim do mês sem saber se bateu a meta</h3>
+        <p>Planilha atrasada e cabeça cheia não mostram o placar. Aqui o mês abre na tela inicial: entrou, falta, pra receber e atrasado — em segundos.</p></div>
+      </div>
+      <div class="dor">
+        <p class="grande ciano">08:00</p>
+        <div><h3>Acordar sem saber pra onde ir primeiro</h3>
+        <p>Serviço no caderno, endereço no WhatsApp, valor na memória. A agenda do dia junta horário, cliente, endereço e valor, na ordem certa.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="vivo" id="produto">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="kicker">O produto</p>
+      <h2>Não é mais um cadastro. É o <span class="grn">placar do seu mês</span>, vivo.</h2>
+    </div>
+
+    <div class="bloco reveal">
+      <div class="bloco-txt">
+        <h3>Seu dia, em missões <span class="org">com valor</span></h3>
+        <p>Ao abrir o app, você não vê uma lista morta. Vê o que fazer agora, em que ordem e quanto vale cada ação: cobrar quem atrasou, confirmar o serviço de amanhã, fechar o orçamento parado.</p>
+        <ul class="lista">
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Prioridade calculada pelo dinheiro em jogo</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Um toque abre o WhatsApp com a cobrança escrita</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Som de caixa quando você marca como pago</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <div class="mini-cab"><b>Amanhã · 3 serviços</b><span class="tag tag-cyn">Agenda do dia</span></div>
+        <div class="linha-dia"><span class="hora">08:00</span><p>Maria Fernanda<small>Instalação · Rua das Flores, 120</small></p><span class="valor">R$ 720</span></div>
+        <div class="linha-dia"><span class="hora">10:30</span><p>Padaria do Bairro<small>Manutenção do quadro · Centro</small></p><span class="valor">R$ 450</span></div>
+        <div class="linha-dia"><span class="hora">14:00</span><p>Clínica Sorriso<small>Revisão completa · Av. Brasil, 900</small></p><span class="valor">R$ 1.100</span></div>
+        <p class="exemplo" style="text-align:left;margin-top:14px">Valores de exemplo</p>
+      </div>
+    </div>
+
+    <div class="bloco invertido reveal">
+      <div class="bloco-txt">
+        <h3>Cobrar sem passar <span class="grn">vergonha</span></h3>
+        <p>A mensagem já sai escrita, educada e com a linha da sua chave Pix para completar. Você só confere e envia. Quem atrasou aparece no placar até pagar — sem você precisar lembrar de cabeça.</p>
+        <ul class="lista">
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Atrasado destacado em vermelho, com os dias contados</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Nenhum dado do cliente exposto para ninguém</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <div class="mini-cab"><b>Cobrança pronta</b><span class="tag tag-grn">WhatsApp</span></div>
+        <div class="zap">
+          <p>Olá, Padaria do Bairro! Passando para lembrar do serviço de manutenção, no valor de <b>R$ 964,00</b>, vencido em 20/12. Segue minha chave Pix para facilitar:</p>
+          <p class="pix">sua-chave-pix@exemplo.com</p>
+          <p style="margin-top:12px">Qualquer dúvida, estou à disposição. Obrigado!</p>
+        </div>
+        <p class="exemplo" style="text-align:left;margin-top:14px">Mensagem de exemplo — você completa a chave na hora de enviar</p>
+      </div>
+    </div>
+
+    <div class="bloco reveal">
+      <div class="bloco-txt">
+        <h3>Orçamento e recibo em PDF, <span class="cyn">com sua assinatura</span></h3>
+        <p>Documento com sua marca, valor em destaque e assinatura desenhada no celular, direto do serviço. Cliente recebe no WhatsApp e você para de mandar preço solto em texto.</p>
+        <ul class="lista">
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Orçamento, recibo e relatório do serviço com fotos</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Cliente aprova pelo link, sem precisar de conta</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <div class="pdf">
+          <div class="pdf-topo">
+            <div><b>Rafael Manutenções Elétricas</b><small>Orçamento nº 001 · válido por 7 dias</small></div>
+            <p class="total">R$ 5.900</p>
+          </div>
+          <div class="pdf-linhas">
+            <div><span>Troca do quadro de distribuição</span><b>R$ 3.400</b></div>
+            <div><span>Revisão dos circuitos</span><b>R$ 1.500</b></div>
+            <div><span>Materiais e deslocamento</span><b>R$ 1.000</b></div>
+          </div>
+          <div class="assinatura">
+            <div><p class="nome">Rafael M.</p><small>Assinatura do prestador</small></div>
+            <small>Clínica Sorriso</small>
+          </div>
+        </div>
+        <p class="exemplo" style="text-align:left;margin-top:14px">Documento de exemplo</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="como">
+  <div class="wrap reveal">
+    <p class="kicker">Como funciona</p>
+    <h2>Do cadastro ao primeiro placar em <span class="org">minutos</span>.</h2>
+    <div class="passos">
+      <div class="passo"><p class="n">01</p><h3>Crie sua conta grátis</h3><p>Com Google ou e-mail, direto no celular. Sem baixar de loja: o AutônomoPro abre no navegador e pode virar atalho na tela inicial.</p></div>
+      <div class="passo"><p class="n">02</p><h3>Agende e cobre pelo app</h3><p>Cliente, horário, endereço e valor num cadastro só. Terminou o serviço, marca como pago e ouve o caixa.</p></div>
+      <div class="passo"><p class="n">03</p><h3>Acompanhe o placar</h3><p>Meta do mês, pra receber, atrasado e amanhã sempre na primeira tela. Você sabe onde está e o que falta.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="preco" style="padding-top:8px">
+  <div class="wrap reveal">
+    <p class="kicker">Preço</p>
+    <h2>Comece grátis. <span class="grn">Pague quando o placar virar hábito.</span></h2>
+    <div class="preco-grid">
+      <div class="plano">
+        <p class="nome">Grátis</p>
+        <p class="preco">R$ 0</p>
+        <p class="desc">Para conhecer o sistema com serviços reais.</p>
+        <ul>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Até 5 serviços por mês</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Até 10 clientes cadastrados</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Agenda e placar do mês</li>
+        </ul>
+        <a class="btn btn-ghost" href="/">Começar grátis</a>
+      </div>
+      <div class="plano pro">
+        <span class="mais-vendido">Para quem vive de serviço</span>
+        <p class="nome">Pro</p>
+        <p class="preco">R$ 49,90<small>/mês</small></p>
+        <p class="desc">Pix com cobrança mensal ou cartão com renovação automática. Cancela no próprio app, sem multa.</p>
+        <ul>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Serviços, clientes e orçamentos ilimitados</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Ajudantes, produtos e vendas, materiais e estoque</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>PDFs com assinatura e relatórios</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2ee06f" stroke-width="3" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Suporte pelo WhatsApp</li>
+        </ul>
+        <a class="btn btn-org" href="/?assinar=1">Assinar o Pro — R$ 49,90/mês</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:8px">
+  <div class="wrap reveal">
+    <p class="kicker">Dúvidas</p>
+    <h2>Perguntas de quem <span class="org">trabalha na rua</span>.</h2>
+    <div class="faq">
+      <details><summary>Preciso baixar aplicativo da loja?</summary><p>Não. O AutônomoPro funciona no navegador do celular e pode ser adicionado à tela inicial como atalho, com ícone próprio. O tutorial de instalação aparece dentro do app.</p></details>
+      <details><summary>Como pago o Pro?</summary><p>Pix dentro do próprio app, com QR Code e código copia e cola, ou cartão de crédito com renovação automática mensal. Pagamento confirmado, seu plano muda para Pro.</p></details>
+      <details><summary>E se eu atrasar um mês?</summary><p>Você recebe aviso antes do vencimento e tem dias de tolerância. Depois disso, continua vendo todos os seus dados — só a criação de novos itens pausa até renovar. Nada é apagado.</p></details>
+      <details><summary>Como cancelo?</summary><p>No próprio app, em Minha Assinatura. O cancelamento para a cobrança seguinte e você mantém o Pro até o fim do período já pago.</p></details>
+      <details><summary>Meus dados e os dos meus clientes ficam seguros?</summary><p>Cada conta só enxerga os próprios dados, com acesso protegido por login. Você pode exportar clientes, serviços e financeiro em CSV quando quiser. Detalhes na <a href="/privacidade" style="color:var(--cyn)">Política de Privacidade</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="final">
+  <div class="ceu"></div>
+  <div class="wrap reveal" style="position:relative">
+    <h2>Quanto você deixou de cobrar <span class="org">este mês</span>?</h2>
+    <p class="lead">Abra o placar, veja o atrasado e cobre hoje. Começar é grátis.</p>
+    <a class="btn btn-org" href="/">Começar grátis agora</a>
+    <p class="micro" style="justify-content:center"><span>Sem cartão para começar · Pro por R$ 49,90/mês quando quiser</span></p>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap rodape">
+    <div>
+      <a class="marca" href="/" style="font-size:1.1rem"><i></i>Autônomo<span>Pro</span></a>
+      <p style="margin-top:12px;max-width:34em">Responsável pelo serviço e suporte: <a href="mailto:andryelp09@gmail.com">andryelp09@gmail.com</a> · <a href="https://wa.me/5533999129384">WhatsApp</a></p>
+    </div>
+    <nav class="rodape-links">
+      <a href="/privacidade">Política de Privacidade</a>
+      <a href="/termos">Termos de Uso</a>
+      <a href="/privacidade#cookies">Cookies</a>
+      <a href="/">Entrar no app</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="barra-fixa">
+  <div class="barra-fixa-in">
+    <p class="valor"><b>R$ 49,90</b><small>Pro por mês · grátis para começar</small></p>
+    <a class="btn btn-org" href="/?assinar=1">Assinar o Pro</a>
+  </div>
+</div>
+
+<div id="cookie-banner" style="display:none" role="dialog" aria-label="Aviso de cookies">
+  Usamos apenas armazenamento essencial para login e preferências. Nada de rastreadores. Saiba mais em <a href="/privacidade#cookies">Cookies</a>.
+  <div class="acoes">
+    <button type="button" onclick="escolherCookies('recusado')">Recusar</button>
+    <button type="button" class="sim" onclick="escolherCookies('aceito')">Aceitar</button>
+  </div>
+</div>
+
 <script>
 (function(){try{if(!localStorage.getItem('sp_cookies'))document.getElementById('cookie-banner').style.display='';}catch(e){}})();
 function escolherCookies(v){try{localStorage.setItem('sp_cookies',v);}catch(e){}document.getElementById('cookie-banner').style.display='none';}
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visivel');io2.unobserve(e.target);}});},{threshold:.04,rootMargin:'0px 0px -6% 0px'});
+    els.forEach(function(el){io2.observe(el);});
+  }else{els.forEach(function(el){el.classList.add('visivel');});}
+})();
 </script>
 </body>
 </html>
