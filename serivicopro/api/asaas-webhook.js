@@ -15,7 +15,7 @@
 //
 // O usuário é localizado pelo externalReference (id do Supabase gravado na
 // assinatura) ou, em último caso, por asaas_subscription_id / asaas_customer_id.
-import { timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual, createHash } from 'node:crypto';
 import { lerPerfil, atualizarPerfil, json } from './_asaas.js';
 import { ipDoPedido, permitir } from './_seguranca.js';
 
@@ -31,6 +31,39 @@ function maisUmMes(dataISO) {
   const d = new Date(`${dataISO}T12:00:00Z`);
   d.setUTCMonth(d.getUTCMonth() + 1);
   return d.toISOString();
+}
+
+// Evento de compra pra Meta (API de Conversões), direto do servidor.
+// Só dispara se META_CAPI_TOKEN estiver configurado na Vercel. Falha aqui
+// nunca derruba o webhook: o plano já foi liberado antes do envio.
+// event_id = id do pagamento no Asaas, então CONFIRMED + RECEIVED do
+// mesmo pagamento contam uma compra só (deduplicação da Meta).
+async function enviarCompraMeta(perfil, pagamento) {
+  const token = process.env.META_CAPI_TOKEN || '';
+  if (!token || !pagamento.id) return;
+  const sha = (v) => createHash('sha256').update(String(v).trim().toLowerCase()).digest('hex');
+  const fone = (perfil.wpp || '').replace(/\D/g, '');
+  const userData = { external_id: [sha(perfil.id)] };
+  if (fone.length >= 10) userData.ph = [sha(fone.startsWith('55') ? fone : '55' + fone)];
+  try {
+    await fetch(`https://graph.facebook.com/v21.0/1852033229356385/events?access_token=${encodeURIComponent(token)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        data: [{
+          event_name: 'Purchase',
+          event_time: Math.floor(Date.now() / 1000),
+          event_id: pagamento.id,
+          action_source: 'website',
+          event_source_url: 'https://autonomopro.vercel.app/vendas',
+          user_data: userData,
+          custom_data: { value: Number(pagamento.value) || 49.9, currency: 'BRL' },
+        }],
+      }),
+    });
+  } catch (e) {
+    console.error('api/asaas-webhook compra Meta:', e.message);
+  }
 }
 
 export async function processarEvento(evento) {
@@ -60,6 +93,7 @@ export async function processarEvento(evento) {
         ...(assinaturaId ? { asaas_subscription_id: assinaturaId } : {}),
         ...(customerId ? { asaas_customer_id: customerId } : {}),
       });
+      await enviarCompraMeta(perfil, pagamento);
       return { acao: 'pro liberado' };
     case 'PAYMENT_OVERDUE':
       if (perfil.plano === 'pro' && vencimento) {
