@@ -45,6 +45,10 @@ export default async function handler(req, res) {
       return json(res, 422, { erro: 'Informe seu CPF ou CNPJ para assinar' });
     }
 
+    // Escolha de cookies do cliente: vai na referência da assinatura
+    // (id|pixel1 ou id|pixel0) pro webhook saber se pode avisar a Meta.
+    const refAssinatura = user.id + (corpo.pixelConsent === true ? '|pixel1' : '|pixel0');
+
     // 1) Cliente no Asaas: reaproveita o salvo, senão busca por referência
     //    externa (id do usuário) e só então cria.
     let customerId = perfil.asaas_customer_id || null;
@@ -96,11 +100,17 @@ export default async function handler(req, res) {
           nextDueDate: hojeISO(),
           cycle: 'MONTHLY',
           description: 'AutônomoPro Pro — assinatura mensal',
-          externalReference: user.id,
+          externalReference: refAssinatura,
         }),
       });
       assinaturaId = assinatura.id;
     }
+
+    // Assinatura reaproveitada: atualiza a escolha de cookies nela.
+    await asaasFetch(`/subscriptions/${assinaturaId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ externalReference: refAssinatura }),
+    }).catch(() => null);
 
     await atualizarPerfil(user.id, {
       cnpj: cpfCnpj,

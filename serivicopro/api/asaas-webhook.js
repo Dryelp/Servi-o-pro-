@@ -69,7 +69,9 @@ async function enviarCompraMeta(perfil, pagamento) {
 export async function processarEvento(evento) {
   const pagamento = evento.payment || {};
   const assinatura = evento.subscription || {};
-  const ref = pagamento.externalReference || assinatura.externalReference || null;
+  const refBruta = pagamento.externalReference || assinatura.externalReference || null;
+  const ref = refBruta ? String(refBruta).split('|')[0] : null;
+  const pixelConsent = !!refBruta && String(refBruta).endsWith('|pixel1');
   const assinaturaId = pagamento.subscription || assinatura.id || null;
   const customerId = pagamento.customer || assinatura.customer || null;
 
@@ -93,7 +95,7 @@ export async function processarEvento(evento) {
         ...(assinaturaId ? { asaas_subscription_id: assinaturaId } : {}),
         ...(customerId ? { asaas_customer_id: customerId } : {}),
       });
-      await enviarCompraMeta(perfil, pagamento);
+      if (pixelConsent) await enviarCompraMeta(perfil, pagamento);
       return { acao: 'pro liberado' };
     case 'PAYMENT_OVERDUE':
       if (perfil.plano === 'pro' && vencimento) {

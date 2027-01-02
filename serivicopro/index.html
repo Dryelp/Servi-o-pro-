@@ -7918,7 +7918,7 @@ async function assinarPro(cpfCnpj){
     const res = await fetch('/api/assinatura', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cpfCnpj: cpfCnpj || docPerfil }),
+      body: JSON.stringify({ cpfCnpj: cpfCnpj || docPerfil, pixelConsent: (()=>{try{return localStorage.getItem('sp_cookies')==='aceito';}catch(e){return false;}})() }),
     });
     const dados = await res.json().catch(() => ({}));
     if(!res.ok) throw new Error(dados.erro || 'falha');
