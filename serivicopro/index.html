@@ -1081,6 +1081,15 @@ html.dados-carregando #carregando-numeros{display:inline-flex}
 .instalar-num{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:var(--org);color:#fff;font-weight:800;display:grid;place-items:center;font-size:.82rem}
 .instalar-ico{width:54px;height:54px;border-radius:14px}
 </style>
+<script>
+/* Pixel da Meta (consentimento primeiro): só carrega se cookies aceitos */
+window.__pixelMeta=function(){
+  if(window.__pixelCarregado) return; window.__pixelCarregado=true;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init','1852033229356385'); fbq('track','PageView');
+};
+try{ if(localStorage.getItem('sp_cookies')==='aceito') window.__pixelMeta(); }catch(e){}
+</script>
 </head>
 <body>
 
@@ -2920,6 +2929,7 @@ async function fazerCadastro(){
   const { data, error } = await SUPA.auth.signUp({ email, password: senha });
   if(error){ mostrarCadastro(); toast(error.message); return; }
   if(data.user){
+    try{ if(window.fbq) fbq('track','CompleteRegistration'); }catch(e){}
     registrarUltimoLogin('email');
     await SUPA.from('profiles').upsert({
       id: data.user.id, nome, tipo,
@@ -7899,6 +7909,7 @@ function consumirIntencaoAssinar(){
 async function assinarPro(cpfCnpj){
   const docPerfil = (D.perfil.cnpj || '').replace(/\D/g,'');
   if(!cpfCnpj && docPerfil.length < 11){ abre('m-cpf-checkout'); return; }
+  try{ if(window.fbq) fbq('track','InitiateCheckout',{value:49.90,currency:'BRL'}); }catch(e){}
   try{
     toast('Preparando sua cobrança...');
     const { data: { session } } = await SUPA.auth.getSession();
